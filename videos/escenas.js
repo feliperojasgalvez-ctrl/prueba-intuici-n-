@@ -16,7 +16,7 @@ svg{display:block;width:100%;height:100%}
 .lado{position:absolute;top:1235px;width:310px;height:150px;border-radius:28px;background:#6a4a96;font:700 50px/150px Qu;text-align:center}
 .opcion{position:absolute;top:1240px;width:171px;background:#6a4a96;border-radius:24px;padding:16px 12px 14px;text-align:center;font-weight:700;font-size:34px}
 .opcion svg{height:auto;border-radius:14px;margin-bottom:10px}
-.texto{position:absolute;left:110px;width:860px;text-align:center;font:600 46px/1.28 Qu}
+.texto{position:absolute;left:110px;width:860px;text-align:center;font:600 46px/1.28 Qu;text-wrap:balance}
 .texto b{display:block;color:#cdb5ee;font-weight:700;font-size:38px}`;
 
 const comun = `
@@ -147,8 +147,8 @@ window.at = t => {
     opciones: 22,
     textos: [11.5, 14.2, 17],
     js: `
-const a = AR[R], carta = crear('carta', sv(a[2]), 'left:300px;top:480px;width:480px;height:672px;transform-origin:50% 0');
-const textos = [['Luz', a[3] + '.', 11.5, 960], ['Sombra', a[4] + '.', 14.2, 1140], ['Para seguir', a[5], 17, 1320]]
+const a = AR[R], carta = crear('carta', sv(a[2]), 'left:300px;top:480px;width:480px;height:672px;transform-origin:50% 0;box-shadow:0 0 0 8px #fbf3e6,0 30px 0 8px #2a1348');
+const textos = [['Luz', a[3] + '.', 11.5, 960], ['Sombra', a[4] + '.', 14.2, 1155], ['Para seguir', a[5], 17, 1350]]
   .map(x => [crear('texto', '<b>' + x[0] + '</b>' + x[1], 'top:' + x[3] + 'px'), x[2]]);
 const partes = [titulo('¿Qué es lo primero que te dice?', 0, T), titulo(a[1] + ' · ' + a[0], T + .4, FIN - .3),
   titulo('¿Qué viste tú? Cuéntalo en los comentarios', FIN, 99),
