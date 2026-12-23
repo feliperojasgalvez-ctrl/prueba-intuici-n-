@@ -1,5 +1,5 @@
 // Reel vertical «El espejo de obsidiana»: tres figuras escondidas en el humo y un cierre sin ninguna.
-// Uso: node videos/espejo.js [--dificil] [--resultados 2,1,3] [--marca "Refugio Arcano"] [--prueba carpeta]
+// Uso: node videos/espejo.js [--dificil] [--nivel] [--resultados 2,1,3] [--marca "Refugio Arcano"] [--prueba carpeta]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const { randomInt } = require('crypto');
@@ -14,7 +14,8 @@ const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
 const MARCA = valor('--marca') || 'Refugio Arcano',
   PRUEBA = valor('--prueba'),
-  DIFICIL = args.includes('--dificil');
+  DIFICIL = args.includes('--dificil'),
+  NIVEL = args.includes('--nivel') ? (DIFICIL ? 2 : 1) : 0; // etiqueta de serie al inicio
 // Una respuesta en cada posición, sin que salgan en orden (1-2-3 o 3-2-1), que sería fácil de adivinar.
 const orden = [
   [0, 2, 1],
@@ -123,7 +124,7 @@ const brillo = '<defs><linearGradient id=bo x1=0 y1=0 x2=1 y2=1><stop offset=0 s
 const L = 2 * Math.PI * 391;
 const botones = RONDAS.map(r => r.map((n, i) => crear('figura', icono(n) + n, 'left:' + (140 + i * 280) + 'px')));
 const texto = (html, a, b) => { const d = crear('texto', html); return t => { d.style.opacity = visible(t, a, b); }; };
-const partes = [titulo('Algo se esconde en el espejo', 0, 3.7), texto('Mira el humo.<br>' + (DIFICIL ? 'Tres figuras asoman y se van.' : 'Tres figuras, tres intentos.'), .8, 3.7)];
+const partes = [titulo('Algo se esconde en el espejo', 0, 3.7), texto('${NIVEL ? `<b style="color:#ff8a66;font-size:60px;margin-bottom:14px">Nivel ${NIVEL}</b>` : ''}Mira el humo.<br>' + (DIFICIL ? 'Tres figuras asoman y se van.' : 'Tres figuras, tres intentos.'), .8, 3.7)];
 RONDAS.forEach((r, i) => {
   const a = ${INICIO} + i * ${RONDA};
   partes.push(titulo(['¿Qué ves?', '¿Y ahora?', 'La más difícil'][i], a, a + ${ACLARA}), titulo('Era ' + F[r[RES[i]]][0], a + ${ACLARA} + .5, a + ${RONDA} - .3));
@@ -177,7 +178,7 @@ window.at = t => {
     fs.mkdirSync(SALIDA, { recursive: true });
     await capturar(nav, html, DURA * FPS, tmp, VISTA);
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, DIFICIL ? 'espejo-obsidiana-dificil.mp4' : 'espejo-obsidiana.mp4');
+      destino = path.join(SALIDA, DIFICIL ? `espejo-obsidiana-${NIVEL ? 'nivel-2' : 'dificil'}.mp4` : `espejo-obsidiana${NIVEL ? '-nivel-1' : ''}.mp4`);
     const tiempos = {
       dura: DURA,
       rondas: [0, 1, 2].map((i) => INICIO + i * RONDA),
