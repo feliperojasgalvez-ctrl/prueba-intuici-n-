@@ -36,14 +36,14 @@ No uses la edición recoloreada de 1971: sobre ella U.S. Games Systems reclama d
 |---|---|
 | `simbolo` | 1 Luna, 2 Sol, 3 Estrella, 4 Llama, 5 Ojo |
 | `formas` | 1 Círculo, 2 Cruz, 3 Ondas, 4 Cuadrado, 5 Estrella |
-| `colores` | 1 Rojo, 2 Azul, 3 Verde, 4 Amarillo, 5 Rosa |
-| `numeros` | 1 a 5 |
-| `elementos` | 1 Fuego, 2 Agua, 3 Tierra, 4 Aire, 5 Éter |
-| `cielo` | 1 Nube, 2 Rayo, 3 Arcoíris, 4 Cometa, 5 Luna |
+| `colores` | 1 Rojo, 2 Azul, 3 Verde, 4 Amarillo |
+| `numeros` | 1 a 3 |
+| `elementos` | 1 Fuego, 2 Agua, 3 Tierra, 4 Aire |
+| `cielo` | 1 Rayo, 2 Arcoíris, 3 Luna |
 | `planetas` | 1 Venus, 2 Tierra, 3 Marte, 4 Júpiter, 5 Saturno |
-| `animales` | 1 Gato, 2 Búho, 3 Mariposa, 4 Pez, 5 Serpiente |
-| `jardin` | 1 Girasol, 2 Tulipán, 3 Trébol, 4 Hongo, 5 Cactus |
-| `objetos` | 1 Llave, 2 Vela, 3 Corona, 4 Copa, 5 Campana |
+| `animales` | 1 Gato, 2 Búho, 3 Mariposa, 4 Serpiente |
+| `jardin` | 1 Girasol, 2 Tulipán, 3 Trébol |
+| `objetos` | 1 Llave, 2 Vela, 3 Corona, 4 Campana |
 | `clasico` | Igual que `simbolo` |
 | `luna` | Carta 1 a 4 |
 | `pendulo` | 1 izquierda, 2 derecha |

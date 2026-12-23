@@ -182,14 +182,17 @@ window.at = t => {
 const jsMazo = (m) => `
 document.documentElement.style.cssText = '--fondo:${m.fondo};--sombra:${m.sombra};--opcion:#ffffff2b';
 ${caja}
-const TITULO = '${m.titulo}', MZ = ${m.cartas}, dibujo = c => c[4] || sv(c[2], c[3] || C);
+const TITULO = '${m.titulo}', MZ = ${m.cartas}, PASO = { 3: 235, 4: 208, 5: 187 }[MZ.length], dibujo = c => c[4] || sv(c[2], c[3] || C);
 const carta = crear('carta', '', 'left:300px;top:480px;width:480px;height:672px');
-const ops = MZ.map((s, i) => crear('opcion', dibujo(s) + s[0], 'left:' + (80 + i * 187) + 'px'));
+const ops = MZ.map((s, i) => crear('opcion', dibujo(s) + s[0], 'left:' + (540 + (i - (MZ.length - 1) / 2) * PASO - 85.5) + 'px'));
 const partes = [titulo(TITULO, 0, T),
   titulo(MZ[R][1], T + .5, FIN - .3),
   titulo('¿Acertaste? Cuéntalo en los comentarios', FIN, 99),
   pie([['Quédate con lo primero que sientas', 2.6, 4.7], ['Elige antes de que se abra', 5, 9.7], ['Juego de intuición', FIN, 99]]),
   cuenta(540, 816)];
+// Si algún nombre no cabe en su recuadro, se reduce la letra de todos.
+const ancho = (e, px) => { const c = document.createElement('canvas').getContext('2d'); c.font = '700 ' + px + 'px Qu'; return c.measureText(e.textContent.trim()).width; };
+document.fonts.load('700 34px Qu').then(() => { if (ops.some(e => ancho(e, 34) > 145)) ops.forEach(e => { e.style.fontSize = '29px'; }); });
 let cara = -1;
 window.at = t => {
   partes.forEach(p => p(t));
@@ -204,6 +207,6 @@ window.at = t => {
   });
 };`;
 for (const [nombre, m] of Object.entries(mazos))
-  escenas[nombre] = { ...escenas.simbolo, tono: m.tono, js: jsMazo(m) };
+  escenas[nombre] = { ...escenas.simbolo, opciones: m.opciones, notas: escenas.simbolo.notas.slice(0, m.opciones), tono: m.tono, js: jsMazo(m) };
 
 module.exports = { escenas, comun, estilos };
