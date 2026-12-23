@@ -16,6 +16,8 @@ f = lambda m: 440 * 2 ** ((m - 69 + cfg.get("tono", 0)) / 12)
 
 def put(x, t, g, pan=0, w=0.4):
     i = int(t * sr)
+    if i >= N:
+        return
     x = x[: N - i]
     s = np.stack([x * np.sqrt((1 - pan) / 2), x * np.sqrt((1 + pan) / 2)], 1) * g
     dry[i : i + len(x)] += s

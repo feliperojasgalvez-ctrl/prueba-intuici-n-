@@ -22,6 +22,10 @@ node videos/generar.js arcano:17 luna:2   # con un resultado concreto
 
 Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_canal"`. El video se guarda con `-marca` en el nombre y no reemplaza al original.
 
+### Recopilación para YouTube
+
+`node videos/recopilacion.js` une 24 rondas (12 de cartas ocultas y 12 de péndulo) en un video horizontal de 1920 × 1080 con marcador. También escribe los capítulos en `videos/salida/recopilacion-capitulos.txt`. Con `--prueba carpeta` solo guarda imágenes de muestra.
+
 ### Cartas originales de 1909
 
 `python3 videos/descargar_cartas.py` baja a `videos/cartas/` los 22 arcanos Rider-Waite de Wikimedia Commons (edición original, dominio público). Después:
@@ -47,7 +51,7 @@ No uses la edición recoloreada de 1971: sobre ella U.S. Games Systems reclama d
 | `clasico` | Igual que `simbolo` |
 | `pendulo-sol-luna`, `pendulo-gato-buho`, `pendulo-fuego-agua` | 1 o 2, de izquierda a derecha |
 | `pendulo-colores`, `pendulo-numeros`, `pendulo-jardin`, `pendulo-copas` | 1 a 3, de izquierda a derecha |
-| `pendulo-formas`, `pendulo-planetas`, `pendulo-objetos` | 1 a 4, de izquierda a derecha |
+| `pendulo-formas`, `pendulo-planetas`, `pendulo-objetos`, `pendulo-simbolos` | 1 a 4, de izquierda a derecha |
 | `luna` | Carta 1 a 4 |
 | `pendulo` | 1 izquierda, 2 derecha |
 | `arcano` | 0 a 21, el número del arcano (17 es La Estrella) |

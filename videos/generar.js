@@ -7,11 +7,7 @@ const fs = require('fs'),
   path = require('path');
 const { pathToFileURL } = require('url');
 const { escenas, comun, estilos } = require('./escenas');
-
-const FPS = 30,
-  PAGINAS = 4,
-  RAIZ = path.join(__dirname, '..'),
-  SALIDA = path.join(__dirname, 'salida');
+const { FPS, RAIZ, SALIDA, CODEC, dibujos, mezcla, capturar } = require('./captura');
 
 const args = process.argv.slice(2);
 function opcion(nombre) {
@@ -37,20 +33,6 @@ const pedidos = (args.length ? args : ['simbolo', 'luna', 'pendulo', 'arcano']).
   return { juego, e, r, nombre: `${juego}-${r + base}` };
 });
 
-const fuente = fs.readFileSync(path.join(RAIZ, 'juego.js'), 'utf8');
-const corte = fuente.search(/\n\s*const M = \{/);
-if (corte < 0) throw new Error('No encuentro los dibujos en juego.js: ¿cambió su estructura?');
-const dibujos = fuente.slice(fuente.indexOf('{') + 1, corte);
-
-function mezcla() {
-  const m = [1, 2, 3, 4];
-  for (let i = 3; i; i--) {
-    const j = randomInt(i + 1);
-    [m[i], m[j]] = [m[j], m[i]];
-  }
-  return m;
-}
-
 // Con --cartas, los arcanos usan las imágenes 00.jpg a 21.jpg de esa carpeta.
 function imagen(juego, r) {
   if (!cartas || juego !== 'arcano') return '';
@@ -71,30 +53,7 @@ async function video(nav, { juego, e, r, nombre }) {
       `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}</style>
 <body><script>{${dibujos}\n{${datos}${comun}${e.js}}}</script>`,
     );
-    await Promise.all(
-      Array.from({ length: PAGINAS }, async (_, w) => {
-        const p = await nav.newPage({ viewport: { width: 1080, height: 1920 } });
-        const errores = [];
-        p.on('pageerror', (x) => errores.push(x.message));
-        await p.goto(pathToFileURL(html).href);
-        if (errores.length) throw new Error(errores.join('; '));
-        await p.evaluate(async () => {
-          window.at(0);
-          await Promise.all([...document.fonts].map((f) => f.load()));
-          await Promise.all([...document.images].map((i) => i.decode()));
-        });
-        let previo, anterior;
-        for (let n = w; n < total; n += PAGINAS) {
-          const estado = await p.evaluate((t) => (window.at(t), document.body.innerHTML), n / FPS);
-          const foto = path.join(tmp, String(n).padStart(4, '0') + '.jpg');
-          // Si nada cambió desde la captura anterior de esta página, se reutiliza.
-          if (estado === previo) fs.copyFileSync(anterior, foto);
-          else await p.screenshot({ path: foto, type: 'jpeg', quality: 97 });
-          [previo, anterior] = [estado, foto];
-        }
-        await p.close();
-      }),
-    );
+    await capturar(nav, html, total, tmp, { width: 1080, height: 1920 });
     const { js, opciones, ...tiempos } = e;
     execFileSync('python3', [path.join(__dirname, 'musica.py'), JSON.stringify(tiempos), wav], {
       stdio: 'inherit',
@@ -112,20 +71,7 @@ async function video(nav, { juego, e, r, nombre }) {
         path.join(tmp, '%04d.jpg'),
         '-i',
         wav,
-        '-vf',
-        'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
-        '-c:v',
-        'libx264',
-        '-crf',
-        '17',
-        '-preset',
-        'veryfast',
-        '-colorspace',
-        'bt709',
-        '-color_primaries',
-        'bt709',
-        '-color_trc',
-        'bt709',
+        ...CODEC,
         '-af',
         'loudnorm=I=-16:TP=-1.5:LRA=11',
         '-c:a',

@@ -102,7 +102,7 @@ window.at = t => {
     js: `
 const sitios = [[180, 470], [560, 470], [180, 990], [560, 990]], caras = [-1, -1, -1, -1];
 const cartas = sitios.map(p => crear('carta', '', 'left:' + p[0] + 'px;top:' + p[1] + 'px;width:340px;height:476px'));
-const nums = sitios.map((p, i) => crear('numero', i + 1, 'left:' + (p[0] - 24) + 'px;top:' + (p[1] - 24) + 'px'));
+const nums = sitios.map((p, i) => crear('numero', i + 1, 'left:' + (i % 2 ? p[0] + 280 : p[0] - 24) + 'px;top:' + (p[1] - 24) + 'px'));
 const partes = [titulo('¿Dónde está la Luna?', 0, T), titulo('Estaba en la carta ' + (R + 1), T + .7, FIN - .3),
   titulo('¿La encontraste? Comenta tu número', FIN, 99),
   pie([['Una de estas cuatro cartas la esconde', .8, 4.7], ['Elige un número antes de que se abran', 5, 9.7], ['Juego de intuición', FIN, 99]]),
@@ -208,7 +208,13 @@ window.at = t => {
   });
 };`;
 for (const [nombre, m] of Object.entries(mazos))
-  escenas[nombre] = { ...escenas.simbolo, opciones: m.opciones, notas: escenas.simbolo.notas.slice(0, m.opciones), tono: m.tono, js: jsMazo(m) };
+  escenas[nombre] = {
+    ...escenas.simbolo,
+    opciones: m.opciones,
+    notas: escenas.simbolo.notas.slice(0, m.opciones),
+    tono: m.tono,
+    js: jsMazo(m),
+  };
 
 // Péndulos temáticos (ver pendulos.js).
 Object.assign(escenas, pendulos);
