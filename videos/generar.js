@@ -26,7 +26,7 @@ const marca = opcion('--marca'),
 if (marca.length > 40) throw new Error('--marca admite hasta 40 caracteres');
 const sufijo = (cartas ? '-original' : '') + (marca ? '-marca' : '');
 
-const pedidos = (args.length ? args : Object.keys(escenas)).map((x) => {
+const pedidos = (args.length ? args : ['simbolo', 'luna', 'pendulo', 'arcano']).map((x) => {
   const [juego, valor] = x.split(':'),
     e = Object.hasOwn(escenas, juego) && escenas[juego];
   const base = juego === 'arcano' ? 0 : 1; // los arcanos van de 0 a 21; el resto se numera desde 1

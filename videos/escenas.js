@@ -1,14 +1,16 @@
+const { mazos, caja } = require('./mazos');
+
 // Código que se ejecuta dentro del navegador. Cada escena define at(t), que dibuja el segundo t.
 // Usa los dibujos de juego.js: SY (símbolos), AR (arcanos), back (reverso) y sus ayudantes.
 const estilos = (raiz) => `
 @font-face{font-family:Fr;font-weight:100 900;src:url(${raiz}/fuentes/fraunces.woff2)}
 @font-face{font-family:Qu;font-weight:300 700;src:url(${raiz}/fuentes/quicksand.woff2)}
 *{box-sizing:border-box;margin:0}
-body{width:1080px;height:1920px;overflow:hidden;background:#4b2a7b;color:#fbf3e6;font-family:Qu}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--fondo,#4b2a7b);color:#fbf3e6;font-family:Qu}
 svg{display:block;width:100%;height:100%}
 .pendulo{position:absolute;left:60px;top:500px;width:960px;height:640px}
 .titulo{position:absolute;left:90px;width:900px;top:235px;height:200px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 84px/1.08 Fr;text-wrap:balance}
-.carta{position:absolute;border-radius:9% / 6.5%;overflow:hidden;box-shadow:0 22px 0 #2a1348}
+.carta{position:absolute;border-radius:9% / 6.5%;overflow:hidden;box-shadow:0 22px 0 var(--sombra,#2a1348)}
 .numero{position:absolute;width:84px;height:84px;border-radius:50%;background:#fbf3e6;color:#3a1f63;font:700 50px/84px Qu;text-align:center}
 .cuenta{position:absolute;width:220px;height:220px}
 .cuenta b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 120px/1 Fr}
@@ -16,7 +18,7 @@ svg{display:block;width:100%;height:100%}
 .marca{position:absolute;left:0;width:1080px;top:160px;height:48px;display:flex;align-items:center;justify-content:center;gap:12px;font:700 34px/1 Qu;opacity:.62}
 .marca svg{width:36px;height:36px;flex:none}
 .lado{position:absolute;top:1235px;width:310px;height:150px;border-radius:28px;background:#6a4a96;font:700 50px/150px Qu;text-align:center}
-.opcion{position:absolute;top:1240px;width:171px;background:#6a4a96;border-radius:24px;padding:16px 12px 14px;text-align:center;font-weight:700;font-size:34px}
+.opcion{position:absolute;top:1240px;width:171px;background:var(--opcion,#6a4a96);border-radius:24px;padding:16px 12px 14px;text-align:center;font-weight:700;font-size:34px}
 .opcion svg{height:auto;border-radius:14px;margin-bottom:10px}
 .texto{position:absolute;left:110px;width:860px;text-align:center;font:600 46px/1.28 Qu;text-wrap:balance}
 .texto b{display:block;color:#cdb5ee;font-weight:700;font-size:38px}`;
@@ -51,7 +53,7 @@ const cuenta = (x, y) => {
     d.style.display = activa ? '' : 'none';
     if (!activa) return;
     const p = (T - t) / n, c = 2 * Math.PI * 98, k = 1 + .18 * (1 - suave(((t - T + n) % 1) / .3));
-    d.innerHTML = '<svg viewBox="0 0 220 220"><circle cx=110 cy=110 r=108 fill="#2a1348"/><circle cx=110 cy=110 r=98 fill=none stroke="#ff8a66" stroke-width=12 stroke-linecap=round stroke-dasharray="' + c * p + ' ' + c + '" transform="rotate(-90 110 110)"/></svg><b style="transform:scale(' + k + ')">' + Math.ceil(T - t - 1e-6) + '</b>';
+    d.innerHTML = '<svg viewBox="0 0 220 220"><circle cx=110 cy=110 r=108 style="fill:var(--sombra,#2a1348)"/><circle cx=110 cy=110 r=98 fill=none stroke="#ff8a66" stroke-width=12 stroke-linecap=round stroke-dasharray="' + c * p + ' ' + c + '" transform="rotate(-90 110 110)"/></svg><b style="transform:scale(' + k + ')">' + Math.ceil(T - t - 1e-6) + '</b>';
   };
 };
 if (MARCA) {
@@ -176,4 +178,32 @@ window.at = t => {
 };`,
   },
 };
+// Variantes de «simbolo» con otros mazos (ver mazos.js).
+const jsMazo = (m) => `
+document.documentElement.style.cssText = '--fondo:${m.fondo};--sombra:${m.sombra};--opcion:#ffffff2b';
+${caja}
+const TITULO = '${m.titulo}', MZ = ${m.cartas}, dibujo = c => c[4] || sv(c[2], c[3] || C);
+const carta = crear('carta', '', 'left:300px;top:480px;width:480px;height:672px');
+const ops = MZ.map((s, i) => crear('opcion', dibujo(s) + s[0], 'left:' + (80 + i * 187) + 'px'));
+const partes = [titulo(TITULO, 0, T),
+  titulo(MZ[R][1], T + .5, FIN - .3),
+  titulo('¿Acertaste? Cuéntalo en los comentarios', FIN, 99),
+  pie([['Quédate con lo primero que sientas', 2.6, 4.7], ['Elige antes de que se abra', 5, 9.7], ['Juego de intuición', FIN, 99]]),
+  cuenta(540, 816)];
+let cara = -1;
+window.at = t => {
+  partes.forEach(p => p(t));
+  const f = lim((t - T) / .7), abierta = f >= .5 ? 1 : 0;
+  if (abierta != cara) { cara = abierta; carta.innerHTML = abierta ? dibujo(MZ[R]) : reverso; }
+  carta.style.transform = 'translateY(' + (t < T ? Math.sin(t * Math.PI) * 5 : 0) + 'px) scale(' + giro(f) + ',1)';
+  ops.forEach((e, i) => {
+    const a = suave((t - 1.6 - i * .15) / .45), r = lim((t - T - .6) / .3), ok = i == R;
+    e.style.opacity = a * (ok ? 1 : 1 - .6 * r);
+    e.style.transform = 'translateY(' + (1 - a) * 60 + 'px) scale(' + (ok ? 1 + .08 * r : 1) + ')';
+    e.style.boxShadow = ok && r ? '0 0 0 ' + 8 * r + 'px #ff8a66' : 'none';
+  });
+};`;
+for (const [nombre, m] of Object.entries(mazos))
+  escenas[nombre] = { ...escenas.simbolo, tono: m.tono, js: jsMazo(m) };
+
 module.exports = { escenas, comun, estilos };
