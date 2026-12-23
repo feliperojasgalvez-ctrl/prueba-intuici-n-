@@ -58,13 +58,14 @@ async function video(nav, { e, r, nombre }) {
         await p.goto(pathToFileURL(html).href);
         if (errores.length) throw new Error(errores.join('; '));
         await p.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
+        let previo, anterior;
         for (let n = w; n < total; n += PAGINAS) {
-          await p.evaluate((t) => window.at(t), n / FPS);
-          await p.screenshot({
-            path: path.join(tmp, String(n).padStart(4, '0') + '.jpg'),
-            type: 'jpeg',
-            quality: 97,
-          });
+          const estado = await p.evaluate((t) => (window.at(t), document.body.innerHTML), n / FPS);
+          const foto = path.join(tmp, String(n).padStart(4, '0') + '.jpg');
+          // Si nada cambió desde la captura anterior de esta página, se reutiliza.
+          if (estado === previo) fs.copyFileSync(anterior, foto);
+          else await p.screenshot({ path: foto, type: 'jpeg', quality: 97 });
+          [previo, anterior] = [estado, foto];
         }
         await p.close();
       }),
