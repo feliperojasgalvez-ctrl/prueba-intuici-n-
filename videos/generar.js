@@ -13,11 +13,18 @@ const FPS = 30,
   RAIZ = path.join(__dirname, '..'),
   SALIDA = path.join(__dirname, 'salida');
 
-const args = process.argv.slice(2),
-  im = args.indexOf('--marca');
-const marca = im < 0 ? '' : (args.splice(im, 2)[1] || '').trim();
-if (im >= 0 && (!marca || marca.length > 40))
-  throw new Error('--marca necesita un texto de 1 a 40 caracteres');
+const args = process.argv.slice(2);
+function opcion(nombre) {
+  const i = args.indexOf(nombre);
+  if (i < 0) return '';
+  const valor = (args.splice(i, 2)[1] || '').trim();
+  if (!valor || valor.startsWith('--')) throw new Error(`${nombre} necesita un valor`);
+  return valor;
+}
+const marca = opcion('--marca'),
+  cartas = opcion('--cartas');
+if (marca.length > 40) throw new Error('--marca admite hasta 40 caracteres');
+const sufijo = (cartas ? '-original' : '') + (marca ? '-marca' : '');
 
 const pedidos = (args.length ? args : Object.keys(escenas)).map((x) => {
   const [juego, valor] = x.split(':'),
@@ -44,13 +51,21 @@ function mezcla() {
   return m;
 }
 
-async function video(nav, { e, r, nombre }) {
+// Con --cartas, los arcanos usan las imágenes 00.jpg a 21.jpg de esa carpeta.
+function imagen(juego, r) {
+  if (!cartas || juego !== 'arcano') return '';
+  const f = path.resolve(cartas, String(r).padStart(2, '0') + '.jpg');
+  if (!fs.existsSync(f)) throw new Error('Falta la imagen ' + f);
+  return pathToFileURL(f).href;
+}
+
+async function video(nav, { juego, e, r, nombre }) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'video-'));
   try {
     const html = path.join(tmp, 'v.html'),
       wav = path.join(tmp, 'v.wav'),
       total = Math.round(e.dura * FPS);
-    const datos = `const T=${e.T},FIN=${e.fin},R=${r},MEZCLA=${JSON.stringify(mezcla())},MARCA=${JSON.stringify(marca).replace(/</g, '\\u003c')};`;
+    const datos = `const T=${e.T},FIN=${e.fin},R=${r},MEZCLA=${JSON.stringify(mezcla())},MARCA=${JSON.stringify(marca).replace(/</g, '\\u003c')},IMAGEN=${JSON.stringify(imagen(juego, r))};`;
     fs.writeFileSync(
       html,
       `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}</style>
@@ -63,7 +78,11 @@ async function video(nav, { e, r, nombre }) {
         p.on('pageerror', (x) => errores.push(x.message));
         await p.goto(pathToFileURL(html).href);
         if (errores.length) throw new Error(errores.join('; '));
-        await p.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
+        await p.evaluate(async () => {
+          window.at(0);
+          await Promise.all([...document.fonts].map((f) => f.load()));
+          await Promise.all([...document.images].map((i) => i.decode()));
+        });
         let previo, anterior;
         for (let n = w; n < total; n += PAGINAS) {
           const estado = await p.evaluate((t) => (window.at(t), document.body.innerHTML), n / FPS);
@@ -80,7 +99,7 @@ async function video(nav, { e, r, nombre }) {
     execFileSync('python3', [path.join(__dirname, 'musica.py'), JSON.stringify(tiempos), wav], {
       stdio: 'inherit',
     });
-    const destino = path.join(SALIDA, nombre + (marca ? '-marca' : '') + '.mp4');
+    const destino = path.join(SALIDA, nombre + sufijo + '.mp4');
     execFileSync(
       'ffmpeg',
       [

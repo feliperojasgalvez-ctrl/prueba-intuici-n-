@@ -153,17 +153,22 @@ window.at = t => {
     opciones: 22,
     textos: [11.5, 14.2, 17],
     js: `
-const a = AR[R], carta = crear('carta', sv(a[2]), 'left:300px;top:480px;width:480px;height:672px;transform-origin:50% 0;box-shadow:0 0 0 8px #fbf3e6,0 30px 0 8px #2a1348');
+// Las cartas originales llevan el nombre en inglés abajo: se recorta hasta la revelación.
+const a = AR[R], ALTO = 826, CORTE = .862, borde = IMAGEN ? '#e9ddd6' : '#fbf3e6';
+const carta = crear('carta', IMAGEN ? '<img src="' + IMAGEN + '" style="display:block;width:480px;height:' + ALTO + 'px">' : sv(a[2]),
+  'left:300px;top:480px;width:480px;height:672px;transform-origin:50% 0;box-shadow:0 0 0 8px ' + borde + ',0 30px 0 8px #2a1348' + (IMAGEN ? ';border-radius:26px' : ''));
 const textos = [['Luz', a[3] + '.', 11.5, 960], ['Sombra', a[4] + '.', 14.2, 1155], ['Para seguir', a[5], 17, 1350]]
   .map(x => [crear('texto', '<b>' + x[0] + '</b>' + x[1], 'top:' + x[3] + 'px'), x[2]]);
 const partes = [titulo('¿Qué es lo primero que te dice?', 0, T), titulo(a[1] + ' · ' + a[0], T + .4, FIN - .3),
   titulo('¿Qué viste tú? Cuéntalo en los comentarios', FIN, 99),
-  pie([['Una imagen, una emoción, una palabra', .8, 4.7], ['Quédate con lo primero que aparezca', 5, 9.7], ['Juego de intuición', FIN, 99]]),
-  cuenta(540, 1330)];
+  pie([['Una imagen, una emoción, una palabra', .8, 4.7], ['Quédate con lo primero que aparezca', 5, 9.7],
+    ...(IMAGEN ? [['Ilustración: Pamela Colman Smith, 1909', T + .8, FIN - .3]] : []), ['Juego de intuición', FIN, 99]]),
+  cuenta(540, IMAGEN ? 1355 : 1330)];
 window.at = t => {
   partes.forEach(p => p(t));
   const m = suave((t - T) / .8);
-  carta.style.transform = 'translateY(' + ((t < T ? Math.sin(t * Math.PI / 2) * 5 : 0) - 20 * m) + 'px) scale(' + (1 - .32 * m) + ')';
+  carta.style.transform = 'translateY(' + ((t < T ? Math.sin(t * Math.PI / 2) * 5 : 0) - 20 * m) + 'px) scale(' + (1 - (IMAGEN ? .44 : .32) * m) + ')';
+  if (IMAGEN) carta.style.height = ALTO * (CORTE + (1 - CORTE) * m) + 'px';
   textos.forEach(([e, desde]) => {
     const v = suave((t - desde) / .5);
     e.style.opacity = v; e.style.transform = 'translateY(' + (1 - v) * 40 + 'px)';

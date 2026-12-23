@@ -22,6 +22,16 @@ node videos/generar.js arcano:17 luna:2   # con un resultado concreto
 
 Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_canal"`. El video se guarda con `-marca` en el nombre y no reemplaza al original.
 
+### Cartas originales de 1909
+
+`python3 videos/descargar_cartas.py` baja a `videos/cartas/` los 22 arcanos Rider-Waite de Wikimedia Commons (edición original, dominio público). Después:
+
+```sh
+node videos/generar.js arcano:0 --cartas videos/cartas --marca "Refugio Arcano"
+```
+
+No uses la edición recoloreada de 1971: sobre ella U.S. Games Systems reclama derechos.
+
 | Juego | Resultado |
 |---|---|
 | `simbolo` | 1 Luna, 2 Sol, 3 Estrella, 4 Llama, 5 Ojo |
