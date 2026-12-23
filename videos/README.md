@@ -22,6 +22,10 @@ node videos/generar.js arcano:17 luna:2   # con un resultado concreto
 
 Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_canal"`. El video se guarda con `-marca` en el nombre y no reemplaza al original.
 
+### Espejo de obsidiana
+
+`node videos/espejo.js` crea un Reel vertical de 48 segundos con tres figuras escondidas en el humo. `--resultados 2,3,1` fija las respuestas y `--prueba carpeta` solo guarda imágenes de muestra. La música sale de `musica_espejo.py`.
+
 ### Recopilación para YouTube
 
 `node videos/recopilacion.js` une 24 rondas (12 de cartas ocultas y 12 de péndulo) en un video horizontal de 1920 × 1080 con marcador. También escribe los capítulos en `videos/salida/recopilacion-capitulos.txt`. Con `--prueba carpeta` solo guarda imágenes de muestra.
