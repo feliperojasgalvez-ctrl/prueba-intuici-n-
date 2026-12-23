@@ -112,7 +112,7 @@ const AR=[
 ['El Mundo','XXI',`<ellipse cx="50" cy="70" rx="32" ry="46" fill="none" stroke="#8fa05c" stroke-width="8"/>`+per(50,48,56,P)+[[14,18,A],[86,18,L],[14,122,L],[86,122,A]].map(p=>star(p[0],p[1],9,p[2],5)).join(''),'Culminación, integración, plenitud','Cierre pendiente, demora','¿Qué puedes dar por completo?']];
 const M={c:['Carta oculta',5,'¿Qué símbolo hay detrás?'],l:['Busca la Luna',4,'La Luna está en una de estas cartas. ¿En cuál?'],p:['Péndulo',2,'Una semilla está bajo una de las dos copas. ¿Hacia dónde tira?']};
 const N=10,rnd=n=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return Math.floor(u[0]/4294967296*n)};
-let g={m:'c',r:0,res:[],tg:0,pk:null,st:false,ar:0,d:'',seen:false},tick=0,left=30;
+let g={m:'c',r:0,res:[],tg:0,dk:[1,2,3,4],pk:null,st:false,ar:-1,d:'',seen:false},tick=0,left=30;
 const zero=()=>({c:[0,0,0,0],l:[0,0,0,0],p:[0,0,0,0]});
 let base=zero(),del=zero(),notes=[],db=null,uid=null,busy=false,loc=false;
 const add=(a,b)=>{const o=zero();for(const k in o)o[k]=o[k].map((_,i)=>(+a?.[k]?.[i]||0)+(+b?.[k]?.[i]||0));return o};
@@ -140,16 +140,19 @@ function draw(){
   $('opts').innerHTML=SY.map((s,i)=>`<button data-o="${i}" ${done?'disabled':''} class="${done?(i==g.tg?'ok':i==g.pk?'pick':''):''}">${s[1]}${s[0]}</button>`).join('');
   $('msg').textContent=done?(ok?`Acierto: ${SY[g.tg][0]}.`:`Era ${SY[g.tg][0]}. ¿Pasó por tu mente antes de elegir?`):'';
  }else if(g.m=='l'){
-  $('stage').innerHTML=[0,1,2,3].map(i=>`<button class="card ${done?'open '+(i==g.tg?'ok':i==g.pk?'pick':''):''}" data-o="${i}" ${done?'disabled':''} aria-label="Carta ${i+1}${done&&i==g.tg?', la Luna':''}">${done?SY[i==g.tg?0:1+((i-g.tg+4)%4)][1]:back}</button>`).join('');
+  $('stage').innerHTML=[0,1,2,3].map(i=>`<button class="card ${done?'open '+(i==g.tg?'ok':i==g.pk?'pick':''):''}" data-o="${i}" ${done?'disabled':''} aria-label="Carta ${i+1}${done&&i==g.tg?', la Luna':''}">${done?SY[i==g.tg?0:g.dk[i]][1]:back}</button>`).join('');
   $('msg').textContent=done?(ok?'La encontraste.':`Estaba en la carta ${g.tg+1}.`):'';
  }else{
   const cup=(x,i)=>(done&&i==g.tg?ci(x,176,9,A):'')+`<g transform="translate(${x} ${done?128:150})">${pa('M-30 34Q-32-14 0-14T30 34Z',done&&i==g.pk?C:L)}${ci(0,-17,5,Y)}</g>`;
-  $('stage').innerHTML=`<svg id="pen" viewBox="0 0 300 200" role="img" aria-label="Péndulo sobre dos copas"><rect x="20" y="184" width="260" height="8" rx="4" fill="#2a1348"/>${cup(75,0)}${cup(225,1)}<g id="bob" class="${done?'LR'[g.tg]:''}">${ln('M150 12V92',C,2)}${pa('M150 88L163 104L150 130L137 104Z',A)}${pa('M150 88L163 104L150 108Z',Y)}</g>${ci(150,12,5,C)}</svg>`;
+  const from=done&&$('bob')?getComputedStyle($('bob')).transform:'';
+  $('stage').innerHTML=`<svg id="pen" viewBox="0 0 300 200" role="img" aria-label="Péndulo sobre dos copas"><rect x="20" y="184" width="260" height="8" rx="4" fill="#2a1348"/>${cup(75,0)}${cup(225,1)}<g id="bob">${ln('M150 12V92',C,2)}${pa('M150 88L163 104L150 130L137 104Z',A)}${pa('M150 88L163 104L150 108Z',Y)}</g>${ci(150,12,5,C)}</svg>`;
+  // Parte de donde estaba el péndulo para que se vea la caída hacia el lado correcto.
+  if(done){const b=$('bob');if(from){b.style.animation='none';b.style.transform=from;b.getBoundingClientRect()}b.classList.add('LR'[g.tg]);b.style.transform=b.style.animation=''}
   $('opts').innerHTML=['Izquierda','Derecha'].map((s,i)=>`<button data-o="${i}" ${done?'disabled':''} class="${done?(i==g.tg?'ok':i==g.pk?'pick':''):''}">${s}</button>`).join('');
   $('msg').textContent=done?(ok?'Acierto.':'Estaba al otro lado.'):'';
  }}
 const timer=()=>{clearInterval(tick);if(g.m!='i'||g.seen)return;$('tim').firstChild.style.width=left/30*100+'%';tick=setInterval(()=>{left=Math.max(0,left-1);$('tim').firstChild.style.width=left/30*100+'%';if(!left){clearInterval(tick);$('msg').textContent='Se acabó el tiempo sugerido. Termina la frase y mira.'}},1000)};
-const deal=()=>{g.pk=null;g.st=false;if(g.m!='i')g.tg=rnd(M[g.m][1])};
+const deal=()=>{g.pk=null;g.st=false;if(g.m!='i')g.tg=rnd(M[g.m][1]);if(g.m=='l')for(let i=3;i;i--){const j=rnd(i+1);[g.dk[i],g.dk[j]]=[g.dk[j],g.dk[i]]}};
 const newImp=()=>{let n;do n=rnd(22);while(n==g.ar);g.ar=n;g.seen=false;g.d='';$('txt').value='';left=30};
 function mode(m){g.m=m;g.r=0;g.res=[];if(m!='i')deal();else if(g.seen||!g.d.trim())newImp();draw();timer()}
 function pick(i){if(g.pk!=null||g.r>=N)return;g.pk=i;const h=+(i==g.tg);g.res[g.r]=h;const d=del[g.m];d[0]++;d[1]+=h;if(g.st){d[2]++;d[3]+=h}draw();stats();flush();$('next').focus({preventScroll:true})}
