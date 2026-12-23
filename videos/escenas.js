@@ -13,6 +13,8 @@ svg{display:block;width:100%;height:100%}
 .cuenta{position:absolute;width:220px;height:220px}
 .cuenta b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 120px/1 Fr}
 .pie{position:absolute;left:90px;width:900px;top:1570px;text-align:center;font-weight:700;font-size:44px;color:#e4d5f7}
+.marca{position:absolute;left:0;width:1080px;top:160px;height:48px;display:flex;align-items:center;justify-content:center;gap:12px;font:700 34px/1 Qu;opacity:.62}
+.marca svg{width:36px;height:36px;flex:none}
 .lado{position:absolute;top:1235px;width:310px;height:150px;border-radius:28px;background:#6a4a96;font:700 50px/150px Qu;text-align:center}
 .opcion{position:absolute;top:1240px;width:171px;background:#6a4a96;border-radius:24px;padding:16px 12px 14px;text-align:center;font-weight:700;font-size:34px}
 .opcion svg{height:auto;border-radius:14px;margin-bottom:10px}
@@ -52,6 +54,10 @@ const cuenta = (x, y) => {
     d.innerHTML = '<svg viewBox="0 0 220 220"><circle cx=110 cy=110 r=108 fill="#2a1348"/><circle cx=110 cy=110 r=98 fill=none stroke="#ff8a66" stroke-width=12 stroke-linecap=round stroke-dasharray="' + c * p + ' ' + c + '" transform="rotate(-90 110 110)"/></svg><b style="transform:scale(' + k + ')">' + Math.ceil(T - t - 1e-6) + '</b>';
   };
 };
+if (MARCA) {
+  const d = crear('marca', '<svg viewBox="0 0 40 40">' + moon(20, 20, 16, '#fbf3e6') + '</svg>');
+  d.append(MARCA);
+}
 const giro = f => (f > 0 && f < 1 ? Math.max(.01, Math.abs(Math.cos(f * Math.PI))) : 1);`;
 
 // dura, T (revelación), fin (cierre) y notas (entradas de opciones) van en segundos y también guían la música.

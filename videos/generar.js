@@ -13,7 +13,13 @@ const FPS = 30,
   RAIZ = path.join(__dirname, '..'),
   SALIDA = path.join(__dirname, 'salida');
 
-const pedidos = (process.argv.length > 2 ? process.argv.slice(2) : Object.keys(escenas)).map((x) => {
+const args = process.argv.slice(2),
+  im = args.indexOf('--marca');
+const marca = im < 0 ? '' : (args.splice(im, 2)[1] || '').trim();
+if (im >= 0 && (!marca || marca.length > 40))
+  throw new Error('--marca necesita un texto de 1 a 40 caracteres');
+
+const pedidos = (args.length ? args : Object.keys(escenas)).map((x) => {
   const [juego, valor] = x.split(':'),
     e = Object.hasOwn(escenas, juego) && escenas[juego];
   const base = juego === 'arcano' ? 0 : 1; // los arcanos van de 0 a 21; el resto se numera desde 1
@@ -44,7 +50,7 @@ async function video(nav, { e, r, nombre }) {
     const html = path.join(tmp, 'v.html'),
       wav = path.join(tmp, 'v.wav'),
       total = Math.round(e.dura * FPS);
-    const datos = `const T=${e.T},FIN=${e.fin},R=${r},MEZCLA=${JSON.stringify(mezcla())};`;
+    const datos = `const T=${e.T},FIN=${e.fin},R=${r},MEZCLA=${JSON.stringify(mezcla())},MARCA=${JSON.stringify(marca).replace(/</g, '\\u003c')};`;
     fs.writeFileSync(
       html,
       `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}</style>
@@ -74,7 +80,7 @@ async function video(nav, { e, r, nombre }) {
     execFileSync('python3', [path.join(__dirname, 'musica.py'), JSON.stringify(tiempos), wav], {
       stdio: 'inherit',
     });
-    const destino = path.join(SALIDA, nombre + '.mp4');
+    const destino = path.join(SALIDA, nombre + (marca ? '-marca' : '') + '.mp4');
     execFileSync(
       'ffmpeg',
       [

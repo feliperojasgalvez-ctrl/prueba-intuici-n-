@@ -20,6 +20,8 @@ node videos/generar.js luna pendulo       # solo esos
 node videos/generar.js arcano:17 luna:2   # con un resultado concreto
 ```
 
+Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_canal"`. El video se guarda con `-marca` en el nombre y no reemplaza al original.
+
 | Juego | Resultado |
 |---|---|
 | `simbolo` | 1 Luna, 2 Sol, 3 Estrella, 4 Llama, 5 Ojo |
