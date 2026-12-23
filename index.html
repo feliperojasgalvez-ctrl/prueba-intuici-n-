@@ -31,7 +31,7 @@ nav button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);co
 #t .w{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:470px;text-align:center}
 #top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px;font-weight:700}
 #dots{display:flex;gap:5px}#dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--lil)}#dots i.y{background:var(--hit);border-color:var(--hit)}#dots i.n{background:var(--lil)}
-#ask{font:600 21px/1.25 Fraunces,Georgia,serif;max-width:32ch}
+#ask:focus{outline:0}#ask{font:600 21px/1.25 Fraunces,Georgia,serif;max-width:32ch}
 #stage{width:100%;display:flex;justify-content:center;gap:10px;align-items:center;flex:1}
 .card{display:block;width:150px;aspect-ratio:10/14;border-radius:12px;background:#fbf3e6;padding:0;overflow:hidden;box-shadow:0 8px 0 #2a1348;flex:none}
 .card svg{display:block;width:100%;height:100%}.four .card{width:calc((100% - 30px)/4);max-width:140px}
@@ -55,7 +55,7 @@ button.card:not(:disabled):hover{transform:translateY(-6px)}.card{transition:tra
 </style>
 <main id="t"><div class="w">
 <div id="top"><span id="rn"></span><span id="dots"></span></div>
-<p id="ask"></p><div id="stage"></div><div id="opts"></div>
+<p id="ask" tabindex="-1"></p><div id="stage"></div><div id="opts"></div>
 <button id="fu" aria-pressed="false"><i></i>Lo siento con fuerza</button>
 <div id="imp" hidden><div id="tim"><b></b></div><textarea id="txt" maxlength="1500" aria-label="Tu primera impresión" placeholder="Una imagen, una emoción, una frase. Sin corregir."></textarea><div id="key" hidden></div></div>
 <p id="msg" aria-live="polite"></p><button id="next" class="main"></button>
@@ -114,7 +114,7 @@ const M={c:['Carta oculta',5,'¿Qué símbolo hay detrás?'],l:['Busca la Luna',
 const N=10,rnd=n=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return Math.floor(u[0]/4294967296*n)};
 let g={m:'c',r:0,res:[],tg:0,pk:null,st:false,ar:0,d:'',seen:false},tick=0,left=30;
 const zero=()=>({c:[0,0,0,0],l:[0,0,0,0],p:[0,0,0,0]});
-let base=zero(),del=zero(),notes=[],db=null,uid=null,busy=false;
+let base=zero(),del=zero(),notes=[],db=null,uid=null,busy=false,loc=false;
 const add=(a,b)=>{const o=zero();for(const k in o)o[k]=o[k].map((_,i)=>(+a?.[k]?.[i]||0)+(+b?.[k]?.[i]||0));return o};
 
 function draw(){
@@ -151,7 +151,7 @@ function draw(){
 const timer=()=>{clearInterval(tick);if(g.m!='i'||g.seen)return;$('tim').firstChild.style.width=left/30*100+'%';tick=setInterval(()=>{left=Math.max(0,left-1);$('tim').firstChild.style.width=left/30*100+'%';if(!left){clearInterval(tick);$('msg').textContent='Se acabó el tiempo sugerido. Termina la frase y mira.'}},1000)};
 const deal=()=>{g.pk=null;g.st=false;if(g.m!='i')g.tg=rnd(M[g.m][1])};
 const newImp=()=>{let n;do n=rnd(22);while(n==g.ar);g.ar=n;g.seen=false;g.d='';$('txt').value='';left=30};
-function mode(m){g.m=m;g.r=0;g.res=[];if(m=='i')newImp();else deal();draw();timer()}
+function mode(m){g.m=m;g.r=0;g.res=[];if(m!='i')deal();else if(g.seen||!g.d.trim())newImp();draw();timer()}
 function pick(i){if(g.pk!=null||g.r>=N)return;g.pk=i;const h=+(i==g.tg);g.res[g.r]=h;const d=del[g.m];d[0]++;d[1]+=h;if(g.st){d[2]++;d[3]+=h}draw();stats();flush();$('next').focus({preventScroll:true})}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)mode(b.dataset.m)};
 $('t').onclick=e=>{const b=e.target.closest('[data-o]');if(b&&!b.disabled)pick(+b.dataset.o)};
@@ -159,28 +159,35 @@ $('fu').onclick=()=>{g.st=!g.st;$('fu').setAttribute('aria-pressed',g.st)};
 $('txt').oninput=()=>{g.d=$('txt').value};
 $('next').onclick=()=>{
  if(g.m=='i'){if(g.seen)newImp();else{g.seen=true;const t=$('txt').value.trim();if(t)saveNote({a:g.ar,t,at:Date.now()})}draw();timer();return}
- if(g.r>=N){g.r=0;g.res=[]}else g.r++;deal();draw()};
+ if(g.r>=N){g.r=0;g.res=[]}else g.r++;deal();draw();if($('next').hidden)$('ask').focus({preventScroll:true})};
 
 function stats(){
  const s=add(base,del);let n=0,h=0,e=0,v=0,fn=0,fh=0,fe=0;
  $('bars').innerHTML=Object.keys(M).map(k=>{const[a,b,c,d]=s[k],p=1/M[k][1];n+=a;h+=b;e+=a*p;v+=a*p*(1-p);fn+=c;fh+=d;fe+=c*p;const q=a?b/a*100:0;return`<div class="r"><span>${M[k][0]}</span><span>${a?Math.round(q)+' %':'Sin intentos'}</span><div class="bar"><b style="width:${q}%"></b><u style="left:${p*100}%"></u></div><small>${b} de ${a} aciertos</small><small>azar ${p*100} %</small></div>`}).join('')+(fn?`<p style="margin-bottom:12px"><strong>Corazonadas fuertes:</strong> ${fh} de ${fn}; por azar se esperan ${fe.toLocaleString('es-CL',{maximumFractionDigits:1})}.</p>`:'');
- const z=v?(h-e)/Math.sqrt(v):0;
- $('ver').textContent=!n?'Juega tu primera ronda y aquí verás tus aciertos frente al azar.':n<30?`Llevas ${n} intentos. Con menos de 30, el porcentaje todavía dice poco.`:z>=2?'Estás por encima de lo que suele dar el azar. Haz 100 intentos más para ver si se mantiene.':z<=-2?'Estás por debajo de lo que suele dar el azar. También ocurre por casualidad; sigue registrando.':'Tus aciertos están dentro de lo que suele dar el azar.';
+ // Umbral válido aunque se mire tras cada intento (mezcla normal, 5 % en total): un z fijo de 2 acaba saltando por pura suerte.
+ const R=8,lim=Math.sqrt((v+R)*Math.log((v+R)/(R*.05**2))),z=h-e;
+ $('ver').textContent=!n?'Juega tu primera ronda y aquí verás tus aciertos frente al azar.':n<30?`Llevas ${n} intentos. Con menos de 30, el porcentaje todavía dice poco.`:z>=lim?'Estás por encima de lo que suele dar el azar. Haz 100 intentos más para ver si se mantiene.':z<=-lim?'Estás por debajo de lo que suele dar el azar. También ocurre por casualidad; sigue registrando.':'Tus aciertos están dentro de lo que suele dar el azar.';
  $('rs').hidden=!n}
 function list(){const b=$('notes');b.textContent='';if(!notes.length){b.innerHTML='<p class="s">Lo que escribas en «Primera impresión» quedará aquí.</p>';return}
- for(const x of notes){const a=document.createElement('article'),t=document.createElement('strong'),q=document.createElement('button'),p=document.createElement('p');t.textContent=(AR[x.a]?.[0]||'Arcano')+' · '+new Date(+x.at).toLocaleDateString('es-CL');q.className='q';q.textContent='Borrar';q.onclick=()=>twice(q,async()=>{if(db&&x.id)await db.doc(col()+'/'+x.id).delete();notes=notes.filter(y=>y!=x);list()});p.textContent=x.t;a.append(t,q,p);b.append(a)}}
+ for(const x of notes){const a=document.createElement('article'),t=document.createElement('strong'),q=document.createElement('button'),p=document.createElement('p');t.textContent=(AR[x.a]?.[0]||'Arcano')+' · '+new Date(+x.at).toLocaleDateString('es-CL');q.className='q';q.textContent='Borrar';q.onclick=()=>twice(q,async()=>{if(loc)wr(o=>{o.n=o.n.filter(y=>y.id!=x.id)});else if(db&&x.id)await db.doc(col()+'/'+x.id).delete();notes=notes.filter(y=>y!=x);list()});p.textContent=x.t;a.append(t,q,p);b.append(a)}}
 const twice=(b,f)=>{if(b.dataset.y){f().catch(()=>{b.textContent='No se pudo borrar'});return}const o=b.textContent;b.dataset.y=1;b.textContent='Toca otra vez para borrar';setTimeout(()=>{if(b.isConnected){delete b.dataset.y;b.textContent=o}},3500)};
 const col=()=>'data/users/'+uid+'/lists/notas',sd=()=>db.doc('data/users/'+uid+'/stats');
+// Sin la base de datos de Claude, el registro se guarda en este navegador.
+const KEY='juego-intuicion',LS='Se guarda en este navegador.',NO='No se pudo guardar en este navegador: dura hasta que cierres la página.';
+const rd=()=>{const o=JSON.parse(localStorage.getItem(KEY)||'{}')||{};return{s:add(o.s,null),n:Array.isArray(o.n)?o.n:[]}},wr=f=>{const o=rd();f(o);localStorage.setItem(KEY,JSON.stringify(o));return o};
 const say=t=>{$('sv').textContent=t};
-async function flush(){if(!db||busy)return;const d=add(del,null),sent=d;if(!Object.values(d).some(a=>a[0]))return;busy=true;let ok=false;
+async function flush(){
+ if(loc){try{base=wr(o=>{o.s=add(o.s,del)}).s;del=zero();say(LS)}catch{say(NO)}stats();return}
+ if(!db||busy)return;const d=add(del,null),sent=d;if(!Object.values(d).some(a=>a[0]))return;busy=true;let ok=false;
  try{const s=await sd().get();if(s.metadata?.fromCache)throw 0;const nx=add(s.exists?s.data():null,d);await sd().set(nx);base=nx;for(const k in d)del[k]=del[k].map((x,i)=>x-sent[k][i]);ok=true}catch{}
  busy=false;stats();say(ok?'Guardado en tu cuenta.':'Último intento sin guardar; se reintenta con el siguiente.');if(ok)flush()}
-async function saveNote(x){notes.unshift(x);list();if(!db)return;try{x.id='n'+x.at;await db.doc(col()+'/'+x.id).set({a:x.a,t:x.t,at:x.at})}catch{delete x.id;$('msg').textContent='No se pudo guardar esta impresión. Cópiala si quieres conservarla.'}}
-$('rs').onclick=()=>twice($('rs'),async()=>{if(db)await sd().set(zero());base=zero();del=zero();stats();delete $('rs').dataset.y;$('rs').textContent='Borrar registro'});
+async function saveNote(x){notes.unshift(x);list();if(loc){x.id='n'+x.at;try{wr(o=>{o.n.unshift(x)});say(LS)}catch{say(NO)}return}if(!db)return;try{x.id='n'+x.at;await db.doc(col()+'/'+x.id).set({a:x.a,t:x.t,at:x.at})}catch{delete x.id;$('msg').textContent='No se pudo guardar esta impresión. Cópiala si quieres conservarla.'}}
+$('rs').onclick=()=>twice($('rs'),async()=>{if(loc)wr(o=>{o.s=zero()});else if(db)await sd().set(zero());base=zero();del=zero();stats();delete $('rs').dataset.y;$('rs').textContent='Borrar registro'});
 async function store(){say('Conectando tu registro…');try{const[d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);uid=d&&u?await u.id():null;if(!uid)throw 0;db=d;
   const[s,n]=await Promise.all([sd().get(),db.collection(col()).orderBy('at','desc').limit(50).get()]);
   if(s.exists)base=add(s.data(),null);const have=notes.slice();notes=n.docs.map(q=>({...q.data(),id:q.id}));for(const x of have.reverse())await saveNote(x);say('Se guarda en tu cuenta.');stats();list();flush()
- }catch{say(db?'No se pudo leer lo guardado; se reintenta al jugar.':'En esta vista no se guarda: dura hasta que cierres la página.')}}
+ }catch{if(db){say('No se pudo leer lo guardado; se reintenta al jugar.');return}
+  loc=true;const have=notes.slice();try{notes=rd().n}catch{}for(const x of have.reverse())await saveNote(x);list();flush()}}
 function start(d){if(d?.g){g={...g,...d.g};$('txt').value=g.d||'';draw();timer()}else mode('c');if(d?.del)del=add(d.del,null);stats();list();store()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g,del}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
