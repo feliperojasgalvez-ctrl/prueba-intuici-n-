@@ -1,5 +1,5 @@
 // Reel vertical «El espejo de obsidiana»: tres figuras escondidas en el humo y un cierre sin ninguna.
-// Uso: node videos/espejo.js [--resultados 2,1,3] [--marca "Refugio Arcano"] [--prueba carpeta]
+// Uso: node videos/espejo.js [--dificil] [--resultados 2,1,3] [--marca "Refugio Arcano"] [--prueba carpeta]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const { randomInt } = require('crypto');
@@ -13,7 +13,8 @@ const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
 const MARCA = valor('--marca') || 'Refugio Arcano',
-  PRUEBA = valor('--prueba');
+  PRUEBA = valor('--prueba'),
+  DIFICIL = args.includes('--dificil');
 // Una respuesta en cada posición, sin que salgan en orden (1-2-3 o 3-2-1), que sería fácil de adivinar.
 const orden = [
   [0, 2, 1],
@@ -60,13 +61,17 @@ const F = {
   Llama: ['la llama', [['M52 4Q60 26 74 42Q90 62 74 82Q62 94 50 94Q36 94 26 82Q12 62 28 44Q34 52 38 54Q36 26 52 4Z', 1, 0], ['M50 56Q66 72 56 84Q50 88 44 84Q34 74 50 56Z', 0, 0]]],
   Ojo: ['el ojo', [['M4 52Q50 4 96 52Q50 98 4 52Z', 1, 0], ['M50 32A20 20 0 1 0 50.1 32Z', 0, 0], ['M50 43A9 9 0 1 0 50.1 43Z', 1, 0]]],
 };
-const RONDAS = [['Luna', 'Llave', 'Corona'], ['Gato', 'Búho', 'Mariposa'], ['Serpiente', 'Llama', 'Ojo']];
-const TENUE = [.25, .17, .12];
+const DIFICIL = ${DIFICIL};
+// En el nivel difícil las opciones se parecen y la figura va inclinada, más pequeña y descentrada: [giro, tamaño, x, y].
+const RONDAS = DIFICIL ? [['Corona', 'Gato', 'Búho'], ['Luna', 'Serpiente', 'Llave'], ['Mariposa', 'Llama', 'Ojo']]
+  : [['Luna', 'Llave', 'Corona'], ['Gato', 'Búho', 'Mariposa'], ['Serpiente', 'Llama', 'Ojo']];
+const TENUE = DIFICIL ? [.2, .165, .14] : [.25, .17, .12];
+const POSE = DIFICIL ? [[-24, .8, .1, -.08], [38, .76, -.11, .07], [-32, .72, .07, .11]] : [[0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0]];
 const LADO = 350;
-const mascara = nombre => {
+const mascara = (nombre, [giro, escala, dx, dy]) => {
   const c = document.createElement('canvas'); c.width = c.height = LADO;
   const x = c.getContext('2d', { willReadFrequently: true });
-  x.filter = 'blur(2px)'; x.translate(LADO * .24, LADO * .24); x.scale(LADO * .0052, LADO * .0052); x.lineCap = x.lineJoin = 'round';
+  x.filter = 'blur(2px)'; x.translate(LADO * (.5 + dx), LADO * (.5 + dy)); x.rotate(giro * Math.PI / 180); x.scale(LADO * .0052 * escala, LADO * .0052 * escala); x.translate(-50, -50); x.lineCap = x.lineJoin = 'round';
   F[nombre][1].forEach(([d, claro, g]) => {
     x.globalCompositeOperation = claro ? 'source-over' : 'destination-out'; x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = g;
     g ? x.stroke(new Path2D(d)) : x.fill(new Path2D(d));
@@ -74,7 +79,7 @@ const mascara = nombre => {
   const p = x.getImageData(0, 0, LADO, LADO).data;
   return Float32Array.from({ length: LADO * LADO }, (_, i) => p[i * 4 + 3] / 255);
 };
-const secretas = RONDAS.map((r, i) => mascara(r[RES[i]]));
+const secretas = RONDAS.map((r, i) => mascara(r[RES[i]], POSE[i]));
 const icono = nombre => '<svg viewBox="-4 -4 108 108"><defs><mask id="m' + nombre + '">' + F[nombre][1].map(([d, claro, g]) => {
   const c = claro ? '#fff' : '#000';
   return '<path d="' + d + '" ' + (g ? 'fill=none stroke-linecap=round stroke-linejoin=round stroke-width=' + g + ' stroke' : 'fill') + '="' + c + '"/>';
@@ -118,7 +123,7 @@ const brillo = '<defs><linearGradient id=bo x1=0 y1=0 x2=1 y2=1><stop offset=0 s
 const L = 2 * Math.PI * 391;
 const botones = RONDAS.map(r => r.map((n, i) => crear('figura', icono(n) + n, 'left:' + (140 + i * 280) + 'px')));
 const texto = (html, a, b) => { const d = crear('texto', html); return t => { d.style.opacity = visible(t, a, b); }; };
-const partes = [titulo('Algo se esconde en el espejo', 0, 3.7), texto('Mira el humo.<br>Tres figuras, tres intentos.', .8, 3.7)];
+const partes = [titulo('Algo se esconde en el espejo', 0, 3.7), texto('Mira el humo.<br>' + (DIFICIL ? 'Tres figuras asoman y se van.' : 'Tres figuras, tres intentos.'), .8, 3.7)];
 RONDAS.forEach((r, i) => {
   const a = ${INICIO} + i * ${RONDA};
   partes.push(titulo(['¿Qué ves?', '¿Y ahora?', 'La más difícil'][i], a, a + ${ACLARA}), titulo('Era ' + F[r[RES[i]]][0], a + ${ACLARA} + .5, a + ${RONDA} - .3));
@@ -130,7 +135,9 @@ window.at = t => {
   partes.forEach(p => p(t));
   const i = Math.floor((t - ${INICIO}) / ${RONDA}), s = t - ${INICIO} - i * ${RONDA}, enRonda = i >= 0 && i < 3;
   const claro = enRonda ? suave((s - ${ACLARA}) / 1) * (1 - lim((s - 9.3) / .6)) : 0;
-  const fuerza = enRonda ? TENUE[i] * (.35 * lim((s - .6) / 1.2) + .65 * lim((s - 1.5) / 4.5)) * (1 - lim((s - 9.3) / .6)) : 0;
+  // En el nivel difícil la figura asoma a mitad de la ronda y se desvanece antes del final.
+  const asoma = DIFICIL ? lim((s - 1.6) / 1.6) * (1 - lim((s - 4.1) / 1.5)) : .35 * lim((s - .6) / 1.2) + .65 * lim((s - 1.5) / 4.5);
+  const fuerza = enRonda ? TENUE[i] * asoma * (1 - lim((s - 9.3) / .6)) : 0;
   humo(t, enRonda ? secretas[i] : null, fuerza, claro);
   const p = enRonda && s < ${ACLARA} ? lim((s - 1.5) / (${ACLARA} - 1.5)) : 1, pv = enRonda ? lim((s - 1.2) / .3) : 0;
   aro.innerHTML = '<svg viewBox="0 0 800 800">' + brillo + (p < 1 ? '<circle cx=400 cy=400 r=391 fill=none stroke="#ff8a66" stroke-width=8 stroke-linecap=round opacity=' + pv + ' stroke-dasharray="' + L * (1 - p) + ' ' + L + '" transform="rotate(-90 400 400)"/>' : '') + '</svg>';
@@ -158,7 +165,7 @@ window.at = t => {
       const p = await nav.newPage({ viewport: VISTA });
       p.on('pageerror', (x) => console.error(x.message));
       await p.goto(pathToFileURL(html).href);
-      for (const t of [2, 7, 9.8, 12.5, 19.8, 22.5, 29.8, 32.5, 36.5, 41, 46]) {
+      for (const t of [2, 7, 7.7, 8.6, 10, 12.5, 17, 17.7, 18.6, 22.5, 27, 27.7, 28.6, 32.5, 36.5, 41, 46]) {
         await p.evaluate(async (t) => {
           window.at(t);
           await Promise.all([...document.fonts].map((f) => f.load()));
@@ -170,7 +177,7 @@ window.at = t => {
     fs.mkdirSync(SALIDA, { recursive: true });
     await capturar(nav, html, DURA * FPS, tmp, VISTA);
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'espejo-obsidiana.mp4');
+      destino = path.join(SALIDA, DIFICIL ? 'espejo-obsidiana-dificil.mp4' : 'espejo-obsidiana.mp4');
     const tiempos = {
       dura: DURA,
       rondas: [0, 1, 2].map((i) => INICIO + i * RONDA),

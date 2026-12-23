@@ -24,7 +24,7 @@ Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_c
 
 ### Espejo de obsidiana
 
-`node videos/espejo.js` crea un Reel vertical de 48 segundos con tres figuras escondidas en el humo. `--resultados 2,3,1` fija las respuestas y `--prueba carpeta` solo guarda imágenes de muestra. La música sale de `musica_espejo.py`.
+`node videos/espejo.js` crea un Reel vertical de 48 segundos con tres figuras escondidas en el humo. `--dificil` usa opciones parecidas y figuras inclinadas que se desvanecen. `--resultados 2,3,1` fija las respuestas y `--prueba carpeta` solo guarda imágenes de muestra. La música sale de `musica_espejo.py`.
 
 ### Recopilación para YouTube
 
