@@ -1,4 +1,5 @@
 const { mazos, caja } = require('./mazos');
+const { pendulos } = require('./pendulos');
 
 // Código que se ejecuta dentro del navegador. Cada escena define at(t), que dibuja el segundo t.
 // Usa los dibujos de juego.js: SY (símbolos), AR (arcanos), back (reverso) y sus ayudantes.
@@ -208,5 +209,8 @@ window.at = t => {
 };`;
 for (const [nombre, m] of Object.entries(mazos))
   escenas[nombre] = { ...escenas.simbolo, opciones: m.opciones, notas: escenas.simbolo.notas.slice(0, m.opciones), tono: m.tono, js: jsMazo(m) };
+
+// Péndulos temáticos (ver pendulos.js).
+Object.assign(escenas, pendulos);
 
 module.exports = { escenas, comun, estilos };

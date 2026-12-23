@@ -45,6 +45,9 @@ No uses la edición recoloreada de 1971: sobre ella U.S. Games Systems reclama d
 | `jardin` | 1 Girasol, 2 Tulipán, 3 Trébol |
 | `objetos` | 1 Llave, 2 Vela, 3 Corona, 4 Campana |
 | `clasico` | Igual que `simbolo` |
+| `pendulo-sol-luna`, `pendulo-gato-buho`, `pendulo-fuego-agua` | 1 o 2, de izquierda a derecha |
+| `pendulo-colores`, `pendulo-numeros`, `pendulo-jardin`, `pendulo-copas` | 1 a 3, de izquierda a derecha |
+| `pendulo-formas`, `pendulo-planetas`, `pendulo-objetos` | 1 a 4, de izquierda a derecha |
 | `luna` | Carta 1 a 4 |
 | `pendulo` | 1 izquierda, 2 derecha |
 | `arcano` | 0 a 21, el número del arcano (17 es La Estrella) |
@@ -55,5 +58,6 @@ Los videos quedan en `videos/salida/`, que no se sube al repositorio.
 
 - `escenas.js`: textos, tiempos, colores y animaciones. La música sigue los tiempos de cada escena.
 - `mazos.js`: cartas, colores y tono de cada temática.
+- `pendulos.js`: temáticas del péndulo.
 - `musica.py`: acordes y sonidos.
 - `generar.js`: captura cada fotograma y monta el video.
