@@ -1140,7 +1140,7 @@
           $('ver').textContent = !n
             ? 'Juega tu primera ronda y aquí verás tus aciertos frente al azar.'
             : n < 30
-              ? `Llevas ${n} intentos. Con menos de 30, el porcentaje todavía dice poco.`
+              ? `Llevas ${n} ${n == 1 ? 'intento' : 'intentos'}. Con menos de 30, el porcentaje todavía dice poco.`
               : z >= lim
                 ? 'Estás por encima de lo que suele dar el azar. Haz 100 intentos más para ver si se mantiene.'
                 : z <= -lim
