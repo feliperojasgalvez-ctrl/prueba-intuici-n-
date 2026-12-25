@@ -63,15 +63,20 @@ PENDULO = [
     ([AM, G, F, E], -3, [4, 2, 3, 4, 2, 3], 0.38, 0.15),
     ([CM, EM, F, G], 0, [1, 3, 4, 3, 4, 2], 0.36, 0.45),
 ]
-_, espejo, pendulo, final = c["partes"]
-R = c["rondas"]
-cartas_, pend_ = [r for r in R if r["a"] < espejo], [r for r in R if r["a"] > pendulo]
-secciones = [(0, *CARTAS[0])]
-secciones += [(cartas_[i]["a"], *CARTAS[i // 3]) for i in range(3, len(cartas_), 3)]
-secciones += [(espejo, None, 0, [], 0, 0), (pendulo, *PENDULO[0])]
-secciones += [(pend_[i]["a"], *PENDULO[i // 3]) for i in range(3, len(pend_), 3)]
-secciones += [(final, [F, G, CM, AM], 0, [1, 3, 2, 4, 3, 4, 3, 2], 0.45, 0.4)]
-
+R, final = c["rondas"], c["partes"][-1]
+CIERRE = (final, [F, G, CM, AM], 0, [1, 3, 2, 4, 3, 4, 3, 2], 0.45, 0.4)
+if c.get("corto"):  # un Short: una sola ronda y el cierre
+    tipo, k = c["corto"]
+    una = {"cartas": CARTAS[k % 4], "pendulo": PENDULO[k % 4], "espejo": (None, 0, [], 0, 0)}[tipo]
+    secciones = [(0, *una), CIERRE]
+else:
+    _, espejo, pendulo, _ = c["partes"]
+    cartas_, pend_ = [r for r in R if r["a"] < espejo], [r for r in R if r["a"] > pendulo]
+    secciones = [(0, *CARTAS[0])]
+    secciones += [(cartas_[i]["a"], *CARTAS[i // 3]) for i in range(3, len(cartas_), 3)]
+    secciones += [(espejo, None, 0, [], 0, 0), (pendulo, *PENDULO[0])]
+    secciones += [(pend_[i]["a"], *PENDULO[i // 3]) for i in range(3, len(pend_), 3)]
+    secciones += [CIERRE]
 
 def tono_en(t):
     s = [s for s in secciones if s[0] <= t + 0.01][-1]

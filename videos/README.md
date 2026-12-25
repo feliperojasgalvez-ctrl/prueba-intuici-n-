@@ -83,3 +83,5 @@ Los videos quedan en `videos/salida/`, que no se sube al repositorio.
 ### Corto de promoción
 
 `node videos/promo.js --voz voz` crea un corto vertical que invita a ver la recopilación. La voz se prepara igual, con `node videos/promo.js --guion`.
+
+Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero` o `copas`) crea un Short de una sola ronda. Cada uno necesita su propia carpeta de voz, hecha con `--corto nombre --guion`.
