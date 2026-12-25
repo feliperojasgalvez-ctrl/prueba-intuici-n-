@@ -26,6 +26,10 @@ Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_c
 
 `node videos/espejo.js` crea un Reel vertical de 48 segundos con tres figuras escondidas en el humo. `--dificil` usa opciones parecidas y figuras inclinadas que se desvanecen. `--nivel` añade «Nivel 1» o «Nivel 2» al inicio. `--resultados 2,3,1` fija las respuestas y `--prueba carpeta` solo guarda imágenes de muestra. La música sale de `musica_espejo.py`.
 
+### Meditación
+
+`node videos/meditacion.js` crea «Respira con la Luna», un Reel vertical de 63 segundos con cinco respiraciones (4 s de inhalación y 6 s de exhalación). La música sale de `musica_meditacion.py`.
+
 ### Recopilación para YouTube
 
 `node videos/recopilacion.js` une 24 rondas (12 de cartas ocultas y 12 de péndulo) en un video horizontal de 1920 × 1080 con marcador. También escribe los capítulos en `videos/salida/recopilacion-capitulos.txt`. Con `--prueba carpeta` solo guarda imágenes de muestra.

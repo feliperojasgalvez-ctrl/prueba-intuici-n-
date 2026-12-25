@@ -178,7 +178,12 @@ window.at = t => {
     fs.mkdirSync(SALIDA, { recursive: true });
     await capturar(nav, html, DURA * FPS, tmp, VISTA);
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, DIFICIL ? `espejo-obsidiana-${NIVEL ? 'nivel-2' : 'dificil'}.mp4` : `espejo-obsidiana${NIVEL ? '-nivel-1' : ''}.mp4`);
+      destino = path.join(
+        SALIDA,
+        DIFICIL
+          ? `espejo-obsidiana-${NIVEL ? 'nivel-2' : 'dificil'}.mp4`
+          : `espejo-obsidiana${NIVEL ? '-nivel-1' : ''}.mp4`,
+      );
     const tiempos = {
       dura: DURA,
       rondas: [0, 1, 2].map((i) => INICIO + i * RONDA),
