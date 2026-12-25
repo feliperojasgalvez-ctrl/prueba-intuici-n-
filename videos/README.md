@@ -28,7 +28,7 @@ Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_c
 
 ### Meditación
 
-`node videos/meditacion.js` crea «Respira con la Luna», un Reel vertical de 63 segundos con cinco respiraciones (4 s de inhalación y 6 s de exhalación). Con `--exhala 4` son seis respiraciones de 4 y 4 segundos. La música sale de `musica_meditacion.py`.
+`node videos/meditacion.js` crea «Respira con la Luna», un Reel vertical de 63 segundos con cinco respiraciones (4 s de inhalación y 6 s de exhalación). Con `--exhala 4` son seis respiraciones de 4 y 4 segundos. `--claro` usa la paleta crema, rosa y ocre. La música sale de `musica_meditacion.py`.
 
 ### Recopilación para YouTube
 
