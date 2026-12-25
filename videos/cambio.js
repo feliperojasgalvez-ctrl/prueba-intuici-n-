@@ -1,6 +1,7 @@
 // Short «¿Cambias de carta?» (el problema de Monty Hall con tres cartas y una Luna).
 // Uso: node videos/cambio.js --guion | python3 videos/voz.py modelos voz
 //      node videos/cambio.js --voz voz [--marca "@refugioarcano"] [--prueba carpeta]
+// Con --tiktok (también en --guion) empieza con un gancho y deja libres la derecha y la parte baja, donde van los botones.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'),
@@ -15,8 +16,10 @@ const args = process.argv.slice(2),
 const MARCA = valor('--marca') || '@refugioarcano',
   PRUEBA = valor('--prueba'),
   VOZ = valor('--voz');
+const TIKTOK = args.includes('--tiktok'),
+  GANCHO = 'Tu intuición te va a engañar';
 const FRASES = [
-  'Una de estas tres cartas esconde la Luna.',
+  (TIKTOK ? GANCHO + '. ' : '') + 'Una de estas tres cartas esconde la Luna.',
   'Digamos que eliges la primera.',
   'Ahora se abre la tercera. Está vacía.',
   '¿Te quedas con la tuya, o cambias a la segunda?',
@@ -43,7 +46,7 @@ v[6] = v[5] + largo[5] + 0.3;
 v[7] = v[6] + largo[6] + 0.6;
 const DURA = Math.round((v[7] + largo[7] + 1) * FPS) / FPS;
 
-const css = `
+const css = `${TIKTOK ? 'body{transform-origin:0 0;transform:translate(-3px,-14px) scale(.9)}' : ''}
 .marca{top:205px}
 .titulo{top:270px;height:190px;font-size:78px}
 .pie{top:1130px;font-size:46px;color:#fbf3e6}
@@ -68,7 +71,7 @@ const tuya = crear('tuya', 'Tu carta');
 const lados = ['Me quedo', 'Cambio'].map((s, i) => crear('lado', s, 'left:' + (90 + i * 470) + 'px'));
 const reloj = cuenta(540, 1540);
 const primera = [...cartas, ...nums, tuya, ...lados];
-const partes = [titulo('Una carta esconde la Luna', 0, V[1] - .3), titulo('Elegiste la carta 1', V[1], V[2] - .3), titulo('La carta 3 está vacía', V[2] + 1.2, V[3] - .3),
+const partes = [${TIKTOK ? `titulo('${GANCHO}', 0, 2), titulo('Una carta esconde la Luna', 2.25, V[1] - .3)` : `titulo('Una carta esconde la Luna', 0, V[1] - .3)`}, titulo('Elegiste la carta 1', V[1], V[2] - .3), titulo('La carta 3 está vacía', V[2] + 1.2, V[3] - .3),
   titulo('¿Cambias de carta?', V[3], T), titulo('Estaba en la carta 2', T + .6, EX - .3), titulo('¿Por qué conviene cambiar?', EX, V[7] - .3), titulo('¿Tú cambiaste?', V[7], 99), reloj];
 const mini = c => '<div class="mini">' + c + '</div>';
 const filas = [0, 1, 2].map(l => crear('fila', [0, 1, 2].map(i => mini(i == l ? SY[0][1] : vacia)).join('') + (l ? '<b class="gana">Cambiar gana</b>' : '<b>Cambiar pierde</b>'), 'top:' + (490 + l * 262) + 'px'));
@@ -139,7 +142,7 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFile
     };
     fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'short-cambio.mp4');
+      destino = path.join(SALIDA, TIKTOK ? 'short-cambio-tiktok.mp4' : 'short-cambio.mp4');
     execFileSync('python3', [path.join(__dirname, 'musica_recopilacion.py'), path.join(tmp, 'e.json'), wav], {
       stdio: 'inherit',
     });

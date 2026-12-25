@@ -88,4 +88,4 @@ Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero`, `copas
 
 ### ¿Cambias de carta?
 
-`node videos/cambio.js --voz voz` crea el Short con el acertijo de las tres cartas y su explicación. La voz se prepara con `node videos/cambio.js --guion`.
+`node videos/cambio.js --voz voz` crea el Short con el acertijo de las tres cartas y su explicación. La voz se prepara con `node videos/cambio.js --guion`. Con `--tiktok` en los dos pasos sale la versión para TikTok.
