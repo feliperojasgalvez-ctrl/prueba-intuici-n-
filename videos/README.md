@@ -79,3 +79,7 @@ Los videos quedan en `videos/salida/`, que no se sube al repositorio.
 - `pendulos.js`: temáticas del péndulo.
 - `musica.py`: acordes y sonidos.
 - `generar.js`: captura cada fotograma y monta el video.
+
+### Corto de promoción
+
+`node videos/promo.js --voz voz` crea un corto vertical que invita a ver la recopilación. La voz se prepara igual, con `node videos/promo.js --guion`.
