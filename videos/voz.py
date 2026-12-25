@@ -20,8 +20,8 @@ for i, texto in enumerate(json.load(sys.stdin)):
     trozos, marcas, t = [], [], 0
     for n, frase in enumerate(re.findall(r"[^.?]+[.?]", texto)):
         a, sr = k.create(frase.strip(), voice=nombre, speed=0.95, lang="es-419")
-        fuerte = np.where(abs(a) > 0.01)[0]
-        a = a[max(0, fuerte[0] - 600) : fuerte[-1] + 1900]
+        fuerte = np.where(abs(a) > 0.004)[0]
+        a = a[max(0, fuerte[0] - 600) : fuerte[-1] + 2900]
         if n:
             pausa = np.zeros(int((0.22 if n == 1 else 0.3) * sr), a.dtype)
             trozos.append(pausa)

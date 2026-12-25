@@ -151,7 +151,9 @@ window.at = t => {
   }));
 };`;
 
-(async () => {
+module.exports = { css, js, INICIO, RONDA, ACLARA }; // para recopilacion.js
+
+async function principal() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'espejo-')),
     html = path.join(tmp, 'v.html'),
     VISTA = { width: 1080, height: 1920 };
@@ -226,7 +228,9 @@ window.at = t => {
     await nav.close();
     fs.rmSync(tmp, { recursive: true, force: true });
   }
-})().catch((x) => {
-  console.error(x.message);
-  process.exitCode = 1;
-});
+}
+if (require.main === module)
+  principal().catch((x) => {
+    console.error(x.message);
+    process.exitCode = 1;
+  });

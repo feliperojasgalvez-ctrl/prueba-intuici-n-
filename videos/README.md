@@ -36,7 +36,9 @@ Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_c
 
 ### Recopilación para YouTube
 
-`node videos/recopilacion.js` une 24 rondas (12 de cartas ocultas y 12 de péndulo) en un video horizontal de 1920 × 1080 con marcador. También escribe los capítulos en `videos/salida/recopilacion-capitulos.txt`. Con `--prueba carpeta` solo guarda imágenes de muestra.
+`node videos/recopilacion.js` une 27 rondas (12 de cartas ocultas, 3 del espejo y 12 de péndulo) en un video horizontal de 1920 × 1080 con marcador, y escribe los capítulos en `videos/salida/recopilacion-capitulos.txt`. Con `--prueba carpeta` solo guarda imágenes de muestra.
+
+Para añadir la voz, créala antes con `node videos/recopilacion.js --guion | python3 videos/voz.py modelos voz` y luego usa `--voz voz`. La música sale de `musica_recopilacion.py` y baja sola cuando se habla.
 
 ### Cartas originales de 1909
 
