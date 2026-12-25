@@ -32,7 +32,7 @@ Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_c
 
 ### Green flags, con voz
 
-`node videos/greenflags.js` crea el Reel de las 5 green flags con la paleta clara. Con `--voz carpeta` añade una voz creada antes con `voz.py`, que explica qué instalar y descargar; las tarjetas se ajustan solas a lo que dura cada frase.
+`node videos/greenflags.js` crea el Reel de las 5 green flags con la paleta clara. Con `--voz carpeta` añade una voz creada antes con `voz.py`, que explica qué instalar y descargar; las tarjetas se ajustan solas a lo que dura cada frase. `--tema mitos` hace el de los 5 mitos del tarot; añádelo también al pedir el `--guion`.
 
 ### Recopilación para YouTube
 

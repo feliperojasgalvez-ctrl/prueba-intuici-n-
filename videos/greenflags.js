@@ -1,5 +1,5 @@
-// Reel «5 green flags de una buena lectura de tarot», con la paleta clara y voz opcional.
-// Uso: node videos/greenflags.js [--voz carpeta] [--marca "@refugioarcano"] [--prueba carpeta] [--guion]
+// Reels de tarjetas con la paleta clara y voz opcional: 5 green flags y 5 mitos del tarot.
+// Uso: node videos/greenflags.js [--tema mitos] [--voz carpeta] [--marca "@refugioarcano"] [--prueba carpeta] [--guion]
 // La carpeta de voz la crea voz.py: 0.wav a 6.wav, uno por tarjeta, y tiempos.json; la duración de cada tarjeta se ajusta a su voz.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -17,50 +17,100 @@ const MARCA = valor('--marca') || '@refugioarcano',
   VOZ = valor('--voz');
 
 // [encabezado, texto principal, explicación, lo que dice la voz]
-const TARJETAS = [
-  [
-    '5 Green Flags',
-    'de una buena lectura de tarot',
-    'Guárdalo antes de reservar la tuya',
-    'Cinco señales de una buena lectura de tarot.',
+const TEMAS = {
+  'green-flags': [
+    [
+      '5 Green Flags',
+      'de una buena lectura de tarot',
+      'Guárdalo antes de reservar la tuya',
+      'Cinco señales de una buena lectura de tarot.',
+    ],
+    [
+      'Green Flag #1',
+      'Respeta tus decisiones',
+      'Te orienta, pero quien elige eres tú',
+      'Primera. Respeta tus decisiones. Te orienta, pero quien elige eres tú.',
+    ],
+    [
+      'Green Flag #2',
+      'No usa el miedo',
+      'Habla con cuidado, sin amenazas ni alarmas',
+      'Segunda. No usa el miedo. Habla con cuidado, sin amenazas ni alarmas.',
+    ],
+    [
+      'Green Flag #3',
+      'Reconoce sus límites',
+      'No reemplaza a profesionales de la salud ni a un abogado',
+      'Tercera. Reconoce sus límites. No reemplaza a profesionales de la salud, ni a un abogado.',
+    ],
+    [
+      'Green Flag #4',
+      'Es clara con el precio',
+      'Sabes cuánto cuesta antes de empezar',
+      'Cuarta. Es clara con el precio. Sabes cuánto cuesta antes de empezar.',
+    ],
+    [
+      'Green Flag #5',
+      'No crea dependencia',
+      'Te vas con más claridad, no con más miedo',
+      'Quinta. No crea dependencia. Te vas con más claridad, no con más miedo.',
+    ],
+    [
+      '¿Y para ti?',
+      '¿Cuál es la más importante?',
+      'Cuéntamelo en los comentarios',
+      '¿Cuál es la más importante para ti? Cuéntamelo en los comentarios.',
+    ],
   ],
-  [
-    'Green Flag #1',
-    'Respeta tus decisiones',
-    'Te orienta, pero quien elige eres tú',
-    'Primera. Respeta tus decisiones. Te orienta, pero quien elige eres tú.',
+  mitos: [
+    [
+      '5 mitos',
+      'del tarot que quizá creías',
+      '¿Cuántos te contaron a ti?',
+      'Cinco mitos del tarot que quizá creías.',
+    ],
+    [
+      'Mito #1',
+      'La Muerte anuncia una muerte',
+      'Suele hablar de cierres y de cambios',
+      'Primer mito. La Muerte anuncia una muerte. En realidad, suele hablar de cierres y de cambios.',
+    ],
+    [
+      'Mito #2',
+      'Tu primera baraja debe ser un regalo',
+      'Puedes comprarla tú y elegir la que más te guste',
+      'Segundo mito. Tu primera baraja debe ser un regalo. En realidad, puedes comprarla tú, y elegir la que más te guste.',
+    ],
+    [
+      'Mito #3',
+      'El tarot nació en el antiguo Egipto',
+      'Surgió en Italia, en el siglo&nbsp;XV, como juego de cartas',
+      'Tercer mito. El tarot nació en el antiguo Egipto. En realidad, surgió en Italia, en el siglo quince, como juego de cartas.',
+    ],
+    [
+      'Mito #4',
+      'Hay que nacer con un don',
+      'Se aprende con estudio y práctica',
+      'Cuarto mito. Hay que nacer con un don. En realidad, se aprende con estudio y práctica.',
+    ],
+    [
+      'Mito #5',
+      'Tu futuro ya está escrito en las cartas',
+      'Invitan a reflexionar, y tú decides',
+      'Quinto mito. Tu futuro ya está escrito en las cartas. En realidad, te invitan a reflexionar, y tú decides.',
+    ],
+    [
+      '¿Y tú?',
+      '¿Cuál de estos mitos creías?',
+      'Cuéntamelo en los comentarios',
+      '¿Cuál de estos mitos creías tú? Cuéntamelo en los comentarios.',
+    ],
   ],
-  [
-    'Green Flag #2',
-    'No usa el miedo',
-    'Habla con cuidado, sin amenazas ni alarmas',
-    'Segunda. No usa el miedo. Habla con cuidado, sin amenazas ni alarmas.',
-  ],
-  [
-    'Green Flag #3',
-    'Reconoce sus límites',
-    'No reemplaza a profesionales de la salud ni a un abogado',
-    'Tercera. Reconoce sus límites. No reemplaza a profesionales de la salud, ni a un abogado.',
-  ],
-  [
-    'Green Flag #4',
-    'Es clara con el precio',
-    'Sabes cuánto cuesta antes de empezar',
-    'Cuarta. Es clara con el precio. Sabes cuánto cuesta antes de empezar.',
-  ],
-  [
-    'Green Flag #5',
-    'No crea dependencia',
-    'Te vas con más claridad, no con más miedo',
-    'Quinta. No crea dependencia. Te vas con más claridad, no con más miedo.',
-  ],
-  [
-    '¿Y para ti?',
-    '¿Cuál es la más importante?',
-    'Cuéntamelo en los comentarios',
-    '¿Cuál es la más importante para ti? Cuéntamelo en los comentarios.',
-  ],
-];
+};
+const TEMA = valor('--tema') || 'green-flags',
+  TARJETAS = TEMAS[TEMA],
+  MITOS = TEMA === 'mitos';
+if (!TARJETAS) throw new Error('--tema admite: ' + Object.keys(TEMAS).join(', '));
 if (args.includes('--guion')) {
   console.log(JSON.stringify(TARJETAS.map((t) => t[3])));
   process.exit();
@@ -92,6 +142,7 @@ body{background:#f4f1ec;color:#17130f}
 .tarjeta .sello{position:absolute;left:337px;top:-113px;width:220px;height:220px;border:3px solid #17130f;border-radius:50%;background:#fff}
 .tarjeta h1{position:absolute;left:0;right:0;top:150px;text-align:center;font:500 68px/1.1 Fr}
 .tarjeta p{position:absolute;left:50px;right:50px;top:245px;height:320px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 84px/1.14 Qu;color:#5d4a4a;text-wrap:balance}
+${MITOS ? '.tarjeta p{font-size:72px}.tarjeta p i{font-style:normal;background:linear-gradient(#9d221a,#9d221a) no-repeat 0 58%/0 7px}.tarjeta .franja b{display:block;color:#6f8a5c;font-size:36px;letter-spacing:.06em;margin-bottom:4px}' : ''}
 #puntos{position:absolute;left:0;width:1080px;top:1330px;height:40px}`;
 
 const js = `
@@ -103,9 +154,15 @@ const bandera = t => {
   for (let x = 0; x <= 84; x += 6) { arriba.push((82 + x) + ' ' + (58 + o(x))); abajo.unshift((82 + x) + ' ' + (112 + o(x))); }
   return '<svg viewBox="0 0 220 220"><path d="M' + arriba.join('L') + 'L' + abajo.join('L') + 'Z" fill="' + VERDE + '"/><path d="M79 52V174" stroke="#4e6540" stroke-width=7 stroke-linecap=round /></svg>';
 };
+// Sello de los mitos: un signo de pregunta que se convierte en una equis cuando llega la realidad.
+const duda = x => {
+  const k = suave(x / .35), z = x > 0 ? 1 + .25 * Math.sin(Math.PI * lim(x / .35)) : 1;
+  return '<svg viewBox="0 0 220 220"><g transform="translate(110 110) scale(' + z + ')"><text y=46 text-anchor=middle font-family=Fr font-weight=600 font-size=138 fill="#b6782b" opacity=' + (1 - k) + ' >?</text>' +
+    '<path d="M-38-38L38 38M38-38L-38 38" stroke="#9d221a" stroke-width=17 stroke-linecap=round opacity=' + k + ' /></g></svg>';
+};
 const globo = '<svg viewBox="0 0 220 220"><path d="M60 62H160A16 16 0 0 1 176 78V128A16 16 0 0 1 160 144H112L84 170V144H60A16 16 0 0 1 44 128V78A16 16 0 0 1 60 62Z" fill="' + VERDE + '"/><g fill="#fff"><circle cx=82 cy=103 r=7 /><circle cx=110 cy=103 r=7 /><circle cx=138 cy=103 r=7 /></g></svg>';
 const tarjetas = D.map(([a, b, c], i) => {
-  const e = crear('tarjeta', '<div class=sello></div><h1>' + a + '</h1><p>' + b + '</p><div class=franja><span>' + c + '</span></div>');
+  const e = crear('tarjeta', '<div class=sello></div><h1>' + a + '</h1><p><span><i>' + b + '</i></span></p><div class=franja><span>' + (${MITOS} && i && i < D.length - 1 ? '<b>EN REALIDAD</b>' : '') + c + '</span></div>');
   return [e, e.querySelector('.sello'), e.querySelector('p'), e.querySelector('.franja span')];
 });
 const puntos = crear(''); puntos.id = 'puntos';
@@ -119,10 +176,11 @@ window.at = t => {
     e.style.display = Math.abs(x) >= 1079 ? 'none' : '';
     e.style.transform = 'translateX(' + x + 'px)';
     if (Math.abs(x) >= 1079) return;
-    sello.innerHTML = i == D.length - 1 ? globo : bandera(t);
+    sello.innerHTML = i == D.length - 1 ? globo : ${MITOS} ? duda(i ? s - E[i][1] : -1) : bandera(t);
     const k = i ? suave((s - E[i][0]) / .5) : 1, q = i ? suave((s - E[i][1]) / .5) : 1;
     p.style.opacity = k; p.style.transform = 'translateY(' + (1 - k) * 24 + 'px)';
     f.style.opacity = q;
+    if (${MITOS} && i && i < D.length - 1) p.querySelector('i').style.backgroundSize = 100 * paso((s - E[i][1]) / .7) + '% 7px';
   });
   puntos.innerHTML = '<svg viewBox="0 0 1080 40">' + D.map((_, i) => {
     const c = 1 - Math.min(1, Math.abs(pos - i));
@@ -156,10 +214,7 @@ window.at = t => {
     }
     fs.mkdirSync(SALIDA, { recursive: true });
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(
-        SALIDA,
-        VOZ ? `green-flags-${path.basename(path.resolve(VOZ))}.mp4` : 'green-flags.mp4',
-      );
+      destino = path.join(SALIDA, TEMA + (VOZ ? '-' + path.basename(path.resolve(VOZ)) : '') + '.mp4');
     const datos = { dura: DURA, inicios, voz: VOZ ? path.resolve(VOZ) : '', antes: ANTES };
     execFileSync('python3', [path.join(__dirname, 'musica_greenflags.py'), JSON.stringify(datos), wav], {
       stdio: 'inherit',
