@@ -85,3 +85,7 @@ Los videos quedan en `videos/salida/`, que no se sube al repositorio.
 `node videos/promo.js --voz voz` crea un corto vertical que invita a ver la recopilación. La voz se prepara igual, con `node videos/promo.js --guion`.
 
 Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero`, `copas`, `animal`, `planeta`, `cielo`, `elemento`, `objeto` o `simbolo`) crea un Short de una sola ronda. Cada uno necesita su propia carpeta de voz, hecha con `--corto nombre --guion`.
+
+### ¿Cambias de carta?
+
+`node videos/cambio.js --voz voz` crea el Short con el acertijo de las tres cartas y su explicación. La voz se prepara con `node videos/cambio.js --guion`.
