@@ -67,8 +67,8 @@ R, final = c["rondas"], c["partes"][-1]
 CIERRE = (final, [F, G, CM, AM], 0, [1, 3, 2, 4, 3, 4, 3, 2], 0.45, 0.4)
 if c.get("corto"):  # un Short: una sola ronda y el cierre
     tipo, k = c["corto"]
-    una = {"cartas": CARTAS[k % 4], "pendulo": PENDULO[k % 4], "espejo": (None, 0, [], 0, 0)}[tipo]
-    secciones = [(0, *una), CIERRE]
+    una = {"cartas": CARTAS[k % 4], "pendulo": PENDULO[k % 4], "espejo": (None, 0, [], 0, 0)}.get(tipo, (None, 0, [], 0, 0))
+    secciones = [(0, *una), CIERRE] if tipo != "oscuro" else [(0, None, 0, [], 0, 0)]
 else:
     _, espejo, pendulo, _ = c["partes"]
     cartas_, pend_ = [r for r in R if r["a"] < espejo], [r for r in R if r["a"] > pendulo]

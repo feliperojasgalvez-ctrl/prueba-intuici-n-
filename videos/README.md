@@ -93,3 +93,7 @@ Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero`, `copas
 ### Meditación para YouTube
 
 `node videos/meditacion_youtube.js --guion | python3 videos/voz.py modelos voz ef_dora 0.85` crea la voz, más pausada, y `node videos/meditacion_youtube.js --voz voz` el video horizontal nocturno de 5 minutos, con sus capítulos en `videos/salida/meditacion-capitulos.txt`.
+
+### Voz tétrica o misteriosa
+
+`python3 videos/voz_misteriosa.py voz voz_grave -5 0.45` toma una voz hecha con `voz.py`, le baja el tono y le añade eco. Luego, `node videos/cambio.js --instagram --voz voz_grave --misterio tetrica` usa además una música oscura.

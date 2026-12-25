@@ -1,6 +1,7 @@
 // Short «¿Cambias de carta?» (el problema de Monty Hall con tres cartas y una Luna).
 // Uso: node videos/cambio.js --guion | python3 videos/voz.py modelos voz
 //      node videos/cambio.js --voz voz [--marca "@refugioarcano"] [--prueba carpeta]
+// Con --misterio nombre la música es oscura (la voz se prepara con voz_misteriosa.py) y el archivo lleva ese nombre.
 // Con --tiktok o --instagram (también en --guion) empieza con un gancho y deja libres la derecha y la parte baja, donde van los botones.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -19,6 +20,7 @@ const MARCA = valor('--marca') || '@refugioarcano',
 const INSTAGRAM = args.includes('--instagram'),
   TIKTOK = args.includes('--tiktok'),
   GANCHOS = TIKTOK || INSTAGRAM,
+  MISTERIO = args.includes('--misterio'),
   GANCHO = 'Tu intuición te va a engañar';
 const FRASES = [
   (GANCHOS ? GANCHO + '. ' : '') + 'Una de estas tres cartas esconde la Luna.',
@@ -73,7 +75,7 @@ const tuya = crear('tuya', 'Tu carta');
 const lados = ['Me quedo', 'Cambio'].map((s, i) => crear('lado', s, 'left:' + (90 + i * 470) + 'px'));
 const reloj = cuenta(540, 1540);
 const primera = [...cartas, ...nums, tuya, ...lados];
-const partes = [${GANCHOS ? `titulo('${GANCHO}', 0, 2), titulo('Una carta esconde la Luna', 2.25, V[1] - .3)` : `titulo('Una carta esconde la Luna', 0, V[1] - .3)`}, titulo('Elegiste la carta 1', V[1], V[2] - .3), titulo('La carta 3 está vacía', V[2] + 1.2, V[3] - .3),
+const partes = [${GANCHOS ? `titulo('${GANCHO}', 0, ${MISTERIO ? 2.6 : 2}), titulo('Una carta esconde la Luna', ${MISTERIO ? 2.85 : 2.25}, V[1] - .3)` : `titulo('Una carta esconde la Luna', 0, V[1] - .3)`}, titulo('Elegiste la carta 1', V[1], V[2] - .3), titulo('La carta 3 está vacía', V[2] + 1.2, V[3] - .3),
   titulo('¿Cambias de carta?', V[3], T), titulo('Estaba en la carta 2', T + .6, EX - .3), titulo('¿Por qué conviene cambiar?', EX, V[7] - .3), titulo('¿Tú cambiaste?', V[7], 99), reloj];
 const mini = c => '<div class="mini">' + c + '</div>';
 const filas = [0, 1, 2].map(l => crear('fila', [0, 1, 2].map(i => mini(i == l ? SY[0][1] : vacia)).join('') + (l ? '<b class="gana">Cambiar gana</b>' : '<b>Cambiar pierde</b>'), 'top:' + (490 + l * 262) + 'px'));
@@ -138,13 +140,16 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFile
     const eventos = {
       dura: DURA,
       partes: [0, EXPLICA],
-      rondas: [{ a: 0, T, notas: [0.2, 0.4, 0.6], espejo: false }],
-      corto: ['cartas', 1],
+      rondas: [{ a: 0, T, notas: [0.2, 0.4, 0.6], espejo: MISTERIO }],
+      corto: [MISTERIO ? 'oscuro' : 'cartas', 1],
       voz: VOZ ? v.map((t, i) => [path.resolve(VOZ, i + '.wav'), t]) : [],
     };
     fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, `short-cambio${TIKTOK ? '-tiktok' : INSTAGRAM ? '-instagram' : ''}.mp4`);
+      destino = path.join(
+        SALIDA,
+        `short-cambio${TIKTOK ? '-tiktok' : INSTAGRAM ? '-instagram' : ''}${valor('--misterio') ? '-' + valor('--misterio') : ''}.mp4`,
+      );
     execFileSync('python3', [path.join(__dirname, 'musica_recopilacion.py'), path.join(tmp, 'e.json'), wav], {
       stdio: 'inherit',
     });
