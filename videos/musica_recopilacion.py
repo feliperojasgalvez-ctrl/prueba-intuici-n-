@@ -65,7 +65,10 @@ PENDULO = [
 ]
 R, final = c["rondas"], c["partes"][-1]
 CIERRE = (final, [F, G, CM, AM], 0, [1, 3, 2, 4, 3, 4, 3, 2], 0.45, 0.4)
-if c.get("corto"):  # un Short: una sola ronda y el cierre
+if c.get("secciones"):  # lista de [segundo, tipo, variante], para videos sin rondas
+    TIPOS = {"cartas": CARTAS, "pendulo": PENDULO, "oscuro": [(None, 0, [], 0, 0)], "cierre": [CIERRE[1:]]}
+    secciones = [(t, *TIPOS[tipo][k]) for t, tipo, k in c["secciones"]]
+elif c.get("corto"):  # un Short: una sola ronda y el cierre
     tipo, k = c["corto"]
     una = {"cartas": CARTAS[k % 4], "pendulo": PENDULO[k % 4], "espejo": (None, 0, [], 0, 0)}.get(tipo, (None, 0, [], 0, 0))
     secciones = [(0, *una), CIERRE] if tipo != "oscuro" else [(0, None, 0, [], 0, 0)]
@@ -120,6 +123,10 @@ for r in R:
     acorde = (50, 57, 62, 65, 69, 74) if r["espejo"] else [m + k for m in (57, 64, 69, 72, 76, 81)]
     for j, m in enumerate(acorde):
         campana(m, r["T"] + 0.35 + 0.05 * j, 0.1, (j - 2.5) / 5, 3, 0.3, 1.8, efectos)
+
+for t, oscuro in c.get("golpes", []):  # campanas cuando se gira una carta
+    for j, m in enumerate((50, 57, 62) if oscuro else (76, 83, 88)):
+        campana(m + tono_en(t), t + 0.07 * j, 0.09, (j - 1) * 0.4, 1.6, 0.25, 2.2, efectos)
 
 # Eco por bloques, para no gastar demasiada memoria.
 L = int(2.4 * sr)
