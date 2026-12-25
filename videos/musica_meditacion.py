@@ -96,13 +96,13 @@ if c.get("voz"):
     for ruta, a in c["voz"]:
         orden = ["ffmpeg", "-loglevel", "error", "-i", ruta, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"]
         x = np.frombuffer(subprocess.run(orden, check=True, capture_output=True).stdout, "<f4")
-        x = x * 0.1 / np.sqrt((x[abs(x) > 0.02] ** 2).mean())
+        x = x * 0.125 / np.sqrt((x[abs(x) > 0.02] ** 2).mean())
         j = int(a * sr)
         voz[j : j + len(x)] += x[: N - j]
     hay = np.add.reduceat((abs(voz) > 0.004).astype(float), np.arange(0, N, 480)) > 0
     v = np.hanning(120)  # la música baja y vuelve muy despacio
     curva = np.interp(t * 100, np.arange(len(hay)), np.convolve(hay, v / v.sum(), "same"))
-    y *= (1 - 0.5 * np.clip(curva * 1.6, 0, 1))[:, None]
+    y *= (1 - 0.62 * np.clip(curva * 1.6, 0, 1))[:, None]
     y += voz[:, None]
     M = N + L
     y += 0.12 * np.fft.irfft(np.fft.rfft(voz, M)[:, None] * np.fft.rfft(ir, M, axis=0), M, axis=0)[:N]

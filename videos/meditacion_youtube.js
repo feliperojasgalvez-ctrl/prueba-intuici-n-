@@ -36,11 +36,11 @@ const GUIA = [
   [0, 4.1, 'Y exhala despacio.', '', 0],
   [1, 0.1, 'Inhala despacio.', '', 0],
   [1, 4.1, 'Y exhala despacio.', '', 0],
-  [3, 0.6, 'Suelta los hombros.', 'Suelta los hombros', 2],
-  [5, 0.6, 'Afloja la mandíbula.', 'Afloja la mandíbula', 2],
-  [7, 0.6, 'Relaja las manos, y deja que pesen.', 'Relaja las manos', 2],
-  [10, 0.6, 'Siente cómo se mueve tu abdomen al respirar.', 'Siente cómo se mueve tu abdomen', 2],
-  [12, 0.6, 'Nota el aire al entrar, y también al salir.', 'Nota el aire al entrar y al salir', 2],
+  [3, 1.3, 'Suelta los hombros.', 'Suelta los hombros', 2],
+  [5, 1.3, 'Afloja la mandíbula.', 'Afloja la mandíbula', 2],
+  [7, 1.3, 'Relaja las manos, y deja que pesen.', 'Relaja las manos', 2],
+  [10, 1.3, 'Siente cómo se mueve tu abdomen al respirar.', 'Siente cómo se mueve tu abdomen', 2],
+  [12, 1.3, 'Nota el aire al entrar, y también al salir.', 'Nota el aire al entrar y al salir', 2],
   [
     15,
     0.6,
@@ -48,11 +48,11 @@ const GUIA = [
     'Si llega un pensamiento, déjalo pasar',
     2,
   ],
-  [18, 0.6, 'No tienes que hacer nada más. Solo respirar.', 'Solo respirar', 2],
-  [20, 0.6, 'Si te distraes, vuelve con calma a la Luna.', 'Si te distraes, vuelve a la Luna', 2],
-  [22, 0.6, 'Ahora quédate aquí, en silencio.', 'Quédate aquí, en silencio', 2],
-  [28, 0.6, 'Sigue así, unas respiraciones más.', 'Unas respiraciones más', 2],
-  [31, 0.4, 'Una última respiración.', 'Una última respiración', 1],
+  [18, 1.3, 'No tienes que hacer nada más. Solo respirar.', 'Solo respirar', 2],
+  [20, 1.3, 'Si te distraes, vuelve con calma a la Luna.', 'Si te distraes, vuelve a la Luna', 2],
+  [22, 1.3, 'Ahora quédate aquí, en silencio.', 'Quédate aquí, en silencio', 2],
+  [28, 1.3, 'Sigue así, unas respiraciones más.', 'Unas respiraciones más', 2],
+  [31, 1.3, 'Una última respiración.', 'Una última respiración', 1],
 ];
 const SALIDA_VOZ = [
   ['Deja que tu respiración vuelva a su ritmo natural.', 'Vuelve a tu ritmo natural'],
@@ -129,6 +129,8 @@ window.at = t => {
       return '<rect x=' + (x - w) + ' y=' + y + ' width=' + 2 * w + ' height=' + (3 + i * .14) + ' rx=2 fill="#e4d5f7" opacity=' + (.1 + .55 * a) * (1 - i / 24) + ' />';
     }).join('') + '</svg>';
 };`;
+// Suaviza el degradado del cielo y añade un grano muy fino, para que no se vean franjas.
+const SUAVE = CODEC.map((x) => x.replace('format=yuv420p', 'gradfun=2:24,noise=c0s=2:c0f=t,format=yuv420p'));
 const pagina = (
   desde,
 ) => `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}${css}</style><body><script>{${dibujos}
@@ -199,7 +201,7 @@ const todo = window.at; window.at = t => todo(t + ${desde});}}</script>`;
               String(FPS),
               '-i',
               path.join(d, '%04d.jpg'),
-              ...CODEC,
+              ...SUAVE,
               path.join(tmp, i + '.mp4'),
             ]);
             fs.rmSync(d, { recursive: true });
