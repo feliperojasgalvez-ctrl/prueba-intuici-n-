@@ -21,7 +21,7 @@ const FONDOS = { m: '#4b2a7b', a: '#16224a', n: '#0e0c14' };
 // [arcano, nombre, frase, voz, semitonos (0 = sin transformar), sombra, fondo]
 const PERSONAJES = [
   [0, 'El Loco', 'Tú salta. Ya veremos dónde caemos.', 'em_alex', 0, 0, 'm'],
-  [1, 'El Mago', 'Ya tienes todo lo que necesitas. Úsalo.', 'em_alex', -1.5, 0.1, 'a'],
+  [1, 'El Mago', 'Ya tienes todo lo que necesitas. Empieza.', 'em_alex', -1.5, 0.1, 'a'],
   [3, 'La Emperatriz', 'Descansa. Las flores no crecen a gritos.', 'ef_dora', 0, 0, 'm'],
   [9, 'El Ermitaño', 'No estoy triste. Solo necesito silencio.', 'em_alex', -3, 0.2, 'a'],
   [8, 'La Fuerza', 'Yo no le grité al león. Le hablé con calma.', 'ef_dora', -1, 0.05, 'm'],
@@ -121,6 +121,7 @@ const murmullos = [[90, 700], [455, 640], [815, 700]].map(([x, y]) => crear('pun
 // Cada personaje.
 const actos = P.map(p => {
   const f = marco(p[0], 290, 660, 500, 0), dorso = crear('carta', reverso), g = crear('globo', '<small>' + p[1] + '</small><p>' + p[2].split(' ').map(w => '<span>' + w + '</span>').join(' ') + '</p>');
+  dorso.querySelector('svg').setAttribute('preserveAspectRatio', 'none'); // que cubra la carta entera
   f.append(dorso);
   return { f, dorso, g, w: [...g.querySelectorAll('span')], letras: p[2].length };
 });
@@ -182,7 +183,7 @@ window.at = t => {
     }
     fs.mkdirSync(SALIDA, { recursive: true });
     await capturar(nav, html, Math.round(DURA * FPS), tmp, VISTA);
-    const eventos = {
+    const eventos = (muda) => ({
       dura: DURA,
       partes: [0, FIN],
       rondas: [],
@@ -193,26 +194,33 @@ window.at = t => {
         [FIN, 'cierre', 0],
       ],
       golpes: PERSONAJES.map((_, i) => [inicios[i + 1] + 0.2, i > 5]),
-      voz: VOZ ? cuando.map((t, i) => [path.resolve(VOZ, i + '.wav'), t]) : [],
-    };
-    fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
-    const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'si-las-cartas-hablaran.mp4');
-    execFileSync('python3', [path.join(__dirname, 'musica_recopilacion.py'), path.join(tmp, 'e.json'), wav], {
-      stdio: 'inherit',
+      voz: VOZ && !muda ? cuando.map((t, i) => [path.resolve(VOZ, i + '.wav'), t]) : [],
     });
-    const orden = `-y -loglevel error -framerate ${FPS} -i ${tmp}/%04d.jpg -i ${wav}`.split(' ');
-    execFileSync(
-      'ffmpeg',
-      [
-        ...orden,
-        ...CODEC,
-        ...'-af loudnorm=I=-15:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -movflags +faststart'.split(' '),
-        destino,
-      ],
-      { stdio: 'inherit' },
-    );
-    console.log('Listo:', destino, DURA.toFixed(1) + ' s');
+    // Se guardan dos videos con la misma imagen: con voz y sin ella, para añadir otra desde la app.
+    for (const muda of VOZ ? [false, true] : [true]) {
+      fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos(muda)));
+      const wav = path.join(tmp, 'v.wav'),
+        destino = path.join(SALIDA, `si-las-cartas-hablaran${muda ? '-sin-voz' : ''}.mp4`);
+      execFileSync(
+        'python3',
+        [path.join(__dirname, 'musica_recopilacion.py'), path.join(tmp, 'e.json'), wav],
+        {
+          stdio: 'inherit',
+        },
+      );
+      const orden = `-y -loglevel error -framerate ${FPS} -i ${tmp}/%04d.jpg -i ${wav}`.split(' ');
+      execFileSync(
+        'ffmpeg',
+        [
+          ...orden,
+          ...CODEC,
+          ...'-af loudnorm=I=-15:TP=-1.5:LRA=11 -c:a aac -b:a 192k -ar 48000 -movflags +faststart'.split(' '),
+          destino,
+        ],
+        { stdio: 'inherit' },
+      );
+      console.log('Listo:', destino, DURA.toFixed(1) + ' s');
+    }
   } finally {
     await nav.close();
     fs.rmSync(tmp, { recursive: true, force: true });

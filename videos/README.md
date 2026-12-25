@@ -97,3 +97,7 @@ Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero`, `copas
 ### Voz tétrica o misteriosa
 
 `python3 videos/voz_misteriosa.py voz voz_grave -5 0.45` toma una voz hecha con `voz.py`, le baja el tono y le añade eco. Luego, `node videos/cambio.js --instagram --voz voz_grave --misterio tetrica` usa además una música oscura.
+
+### Si las cartas del tarot hablaran
+
+`videos/si_hablaran.js` hace un Reel en el que diez arcanos dicen una frase, cada uno con su voz. Los pasos están al principio del archivo. Usa las imágenes de `videos/cartas` y guarda dos videos: con voz y sin ella.
