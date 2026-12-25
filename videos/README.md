@@ -30,6 +30,10 @@ Para añadir una marca de agua: `node videos/generar.js arcano:17 --marca "@tu_c
 
 `node videos/meditacion.js` crea «Respira con la Luna», un Reel vertical de 63 segundos con cinco respiraciones (4 s de inhalación y 6 s de exhalación). Con `--exhala 4` son seis respiraciones de 4 y 4 segundos. `--claro` usa la paleta crema, rosa y ocre. La música sale de `musica_meditacion.py`.
 
+### Green flags, con voz
+
+`node videos/greenflags.js` crea el Reel de las 5 green flags con la paleta clara. Con `--voz carpeta` añade una voz creada antes con `voz.py`, que explica qué instalar y descargar; las tarjetas se ajustan solas a lo que dura cada frase.
+
 ### Recopilación para YouTube
 
 `node videos/recopilacion.js` une 24 rondas (12 de cartas ocultas y 12 de péndulo) en un video horizontal de 1920 × 1080 con marcador. También escribe los capítulos en `videos/salida/recopilacion-capitulos.txt`. Con `--prueba carpeta` solo guarda imágenes de muestra.
