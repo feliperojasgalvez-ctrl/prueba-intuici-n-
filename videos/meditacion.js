@@ -1,5 +1,5 @@
-// Reel vertical «Respira con la Luna»: cinco respiraciones guiadas (4 s de inhalación y 6 s de exhalación).
-// Uso: node videos/meditacion.js [--marca "Refugio Arcano"] [--prueba carpeta]
+// Reel vertical «Respira con la Luna»: respiraciones guiadas (4 s de inhalación y 6 o 4 s de exhalación).
+// Uso: node videos/meditacion.js [--exhala 4] [--marca "Refugio Arcano"] [--prueba carpeta]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'),
@@ -13,11 +13,12 @@ const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
 const MARCA = valor('--marca') || 'Refugio Arcano',
   PRUEBA = valor('--prueba');
+if (!['', '4', '6'].includes(valor('--exhala'))) throw new Error('--exhala admite 4 o 6');
 const INICIO = 6,
   INHALA = 4,
-  EXHALA = 6,
+  EXHALA = Number(valor('--exhala') || 6),
   CICLO = INHALA + EXHALA,
-  VECES = 5,
+  VECES = Math.round(50 / CICLO), // cerca de un minuto en total
   CIERRE = INICIO + CICLO * VECES,
   DURA = CIERRE + 7;
 
@@ -29,7 +30,7 @@ body{background:linear-gradient(#0b0a18 0,#17123a 42%,#2d1c5c 69%,#120d2c 69.2%,
 .texto{left:130px;width:820px;top:1155px;font-size:46px}`;
 
 const js = `
-const FRASES = ['Suelta los hombros', 'Afloja la mandíbula', 'Siente el aire entrar y salir', 'Si llega un pensamiento, déjalo pasar', 'Quédate aquí un momento'];
+const FRASES = ['Suelta los hombros', 'Afloja la mandíbula', 'Siente el aire entrar y salir', 'Si llega un pensamiento, déjalo pasar', ${VECES > 5 ? `'Relaja las manos', ` : ''}'Quédate aquí un momento'];
 let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 const astros = Array.from({ length: 90 }, () => [azar() * 1080, azar() * 1230, 1 + azar() * 2.2, azar() * 6.3, .25 + azar() * .5]);
 const olas = Array.from({ length: 30 }, (_, i) => [azar() * 6.3, azar() * 6.3, .35 + azar() * .3]);
@@ -44,7 +45,7 @@ const aire = t => {
 };
 const partes = [titulo('Respira con la Luna', 0, ${INICIO} - .4), titulo('Lleva esta calma contigo', ${CIERRE} + .3, 99)];
 const texto = (html, a, b) => { const d = crear('texto', html); return t => { d.style.opacity = visible(t, a, b); }; };
-partes.push(texto('Un minuto. Cinco respiraciones.<br>Ponte en una postura cómoda.', .5, 3.8), texto('Primero, suelta el aire', 4.1, ${INICIO} - .3));
+partes.push(texto('Un minuto. ${{ 5: 'Cinco', 6: 'Seis' }[VECES]} respiraciones.<br>Ponte en una postura cómoda.', .5, 3.8), texto('Primero, suelta el aire', 4.1, ${INICIO} - .3));
 for (let i = 0; i < ${VECES}; i++) {
   const a = ${INICIO} + i * ${CICLO};
   partes.push(titulo('Inhala', a, a + ${INHALA} - .25), titulo('Exhala', a + ${INHALA}, a + ${CICLO} - .25), texto(FRASES[i], a + .8, a + ${CICLO} - .6));
@@ -92,7 +93,7 @@ window.at = t => {
     }
     fs.mkdirSync(SALIDA, { recursive: true });
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'respira-con-la-luna.mp4');
+      destino = path.join(SALIDA, `respira-con-la-luna${EXHALA === 6 ? '' : '-4-' + EXHALA}.mp4`);
     const tiempos = { dura: DURA, inicio: INICIO, inhala: INHALA, exhala: EXHALA, veces: VECES };
     await capturar(nav, html, DURA * FPS, tmp, VISTA);
     execFileSync('python3', [path.join(__dirname, 'musica_meditacion.py'), JSON.stringify(tiempos), wav], {
