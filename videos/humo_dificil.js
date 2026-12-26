@@ -1,5 +1,5 @@
 // Short «La bola de humo», nivel difícil: tres rondas en las que la figura apenas se insinúa entre el humo. Solo música.
-// Uso: node videos/humo_dificil.js [--resultados 2,1,3] [--marca "@refugioarcano"] [--fotos carpeta]
+// Uso: node videos/humo_dificil.js [--resultados 2,1,3] [--marca "@refugioarcano"] [--tiktok] [--fotos carpeta]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const { randomInt } = require('crypto');
@@ -8,11 +8,12 @@ const fs = require('fs'),
   path = require('path');
 const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
-const { css: cssEscena, escena } = require('./humo_escena');
+const { css: cssEscena, escena, tiktok, REDUCE } = require('./humo_escena');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
+const TIKTOK = args.includes('--tiktok');
 const MARCA = valor('--marca') || '@refugioarcano',
   FOTOS = valor('--fotos');
 // Sorteo sin las series que se adivinan solas: las tres iguales, 1-2-3 y 3-2-1.
@@ -44,7 +45,7 @@ const css = `${cssEscena}
 #arco{position:absolute;left:260px;top:510px;width:560px;height:560px}`;
 
 const js = `
-const BOLAS = [[540, 790, 245]], MESA = 1210, RES = ${JSON.stringify(res)};
+const BOLAS = [[540, 790, 245]], MESA = ${TIKTOK ? 1210 * REDUCE : 1210}, RES = ${JSON.stringify(res)};
 ${escena}
 const F = {
   Gota: ['Era la gota', [['M50 5Q82 50 78 68A28 27 0 0 1 22 68Q18 50 50 5Z', 1, 0], ['M35 66Q36 80 49 83', 0, 5]]],
@@ -70,7 +71,7 @@ const sub = crear('sub', 'Una figura se asoma<br>en cada ronda');
 const partes = [titulo('La bola de humo<br>Nivel difícil', 0, INI[0] - .3),
   ...RONDAS.flatMap((o, i) => [titulo('¿Qué se asoma<br>entre el humo?', INI[i] + .1, INI[i] + AC), titulo(F[o[RES[i]]][0], INI[i] + AC + 1, INI[i] + LARGO - .35)]),
   titulo('¿Cuántas viste? Cuéntamelo', FIN + .1, 999),
-  pie([...INI.flatMap((a, i) => [['Ronda ' + (i + 1) + ' de 3', a + .3, a + LARGO - .4]]), ['Juego de intuición', FIN + .3, 999]])];
+  pie([...INI.flatMap((a, i) => [['Ronda ' + (i + 1) + ' de 3', a + .3, a + LARGO - .4]]), [${JSON.stringify(TIKTOK ? 'Sígueme para más retos' : 'Juego de intuición')}, FIN + .3, 999]])];
 window.at = t => {
   partes.forEach(p => p(t));
   sub.style.opacity = visible(t, .5, INI[0] - .3);
@@ -90,7 +91,7 @@ window.at = t => {
 };`;
 const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}${css}</style><body><script>{${dibujos}
 {const T=0,FIN=${FIN},MARCA=${JSON.stringify(MARCA).replace(/</g, '\\u003c')};${comun}${js}
-document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</script>`;
+document.querySelectorAll('.marca').forEach(e => document.body.append(e));${TIKTOK ? tiktok : ''}}}</script>`;
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'humo-')),
@@ -131,7 +132,7 @@ document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</sc
       JSON.stringify({ dura: DURA, partes: [0, FIN], rondas, corto: ['oscuro', 0], voz: [] }),
     );
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'humo-dificil.mp4');
+      destino = path.join(SALIDA, `humo-dificil${TIKTOK ? '-tiktok' : ''}.mp4`);
     execFileSync('python3', [path.join(__dirname, 'musica_recopilacion.py'), path.join(tmp, 'e.json'), wav]);
     execFileSync(
       'ffmpeg',

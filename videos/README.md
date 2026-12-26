@@ -124,3 +124,5 @@ Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu
 `node videos/humo.js --prueba-de simbolo|color|bolas --guion` escribe el guion y muestra la respuesta sorteada; pásalo a `voz.py` y, si se quiere, a `voz_misteriosa.py voz voz2 -2 0.3`. Luego, `node videos/humo.js --prueba-de simbolo --resultado N --voz voz2` crea el corto vertical con esa misma respuesta.
 
 `node videos/humo_dificil.js` crea el nivel difícil, con tres rondas y solo música: la figura apenas se insinúa entre el humo. El escenario común está en `humo_escena.js`.
+
+Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que tapa TikTok, y terminan invitando a seguir la cuenta.

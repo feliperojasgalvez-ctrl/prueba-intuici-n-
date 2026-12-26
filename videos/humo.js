@@ -1,6 +1,6 @@
 // Shorts «La bola de humo»: pruebas de intuición con una bola de cristal llena de humo.
 // Uso: node videos/humo.js --prueba-de simbolo|color|bolas --guion | python3 videos/voz.py modelos voz
-//      node videos/humo.js --prueba-de simbolo --resultado 2 --voz voz [--fotos carpeta]
+//      node videos/humo.js --prueba-de simbolo --resultado 2 --voz voz [--tiktok] [--fotos carpeta]
 // El resultado (la posición, desde 1) se sortea si no se indica; al usar --voz hay que repetir el mismo.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -10,7 +10,7 @@ const fs = require('fs'),
   path = require('path');
 const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
-const { css: cssEscena, escena } = require('./humo_escena');
+const { css: cssEscena, escena, tiktok, REDUCE } = require('./humo_escena');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -53,6 +53,7 @@ if (args.includes('--guion')) {
   console.error('Resultado: ' + (R + 1));
   process.exit();
 }
+const TIKTOK = args.includes('--tiktok');
 const MARCA = valor('--marca') || '@refugioarcano',
   VOZ = valor('--voz'),
   FOTOS = valor('--fotos');
@@ -88,7 +89,7 @@ const COLOR = { Violeta: '#a274ff', Azul: '#4a9bff', Verde: '#4fc97a', Rojo: '#f
 const BOLAS = TIPO == 'bolas' ? [[205, 800, 148], [540, 800, 148], [875, 800, 148]] : [[540, 790, 245]];
 const icono = n => '<svg viewBox="0 0 100 100">' + F[n].map(([d, c, g]) => '<path d="' + d + '" ' + (g ? 'fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + g + '" stroke="' : 'fill="') + (c ? '#ffe9c4' : '#1c0f14') + '"/>').join('') + '</svg>';
 
-const MESA = TIPO == 'bolas' ? 1090 : 1210;
+const MESA = (TIPO == 'bolas' ? 1090 : 1210)${TIKTOK ? ' * ' + REDUCE : ''};
 ${escena}
 mascara(F[TIPO == 'simbolo' ? OPC[R] : 'Luna']);
 gl.uniform3f(u('donde'), TIPO == 'bolas' ? R : 0, 0, TIPO == 'color' ? 0 : 1);
@@ -101,7 +102,7 @@ const ops = TIPO == 'bolas' ? OPC.map((o, i) => crear('num', o, 'left:' + (BOLAS
   : OPC.map((o, i) => crear('op', (TIPO == 'color' ? '<i style="background:radial-gradient(circle at 35% 30%,#fff9,' + COLOR[o] + ' 55%)"></i>' : icono(o)) + o, 'width:' + ancho + 'px;left:' + (x0 + i * (ancho + sep)) + 'px'));
 const seg = crear('seg', '', TIPO == 'bolas' ? 'left:425px;top:1330px' : 'left:425px;top:660px');
 const partes = [titulo(${JSON.stringify(P.titulo)}, 0, T), titulo(${JSON.stringify(P.era[R])}, V[2] - .2, FIN - .3), titulo(${JSON.stringify(P.final)}, FIN, 999),
-  pie([['Elige antes de que se acabe el tiempo', V[1] + .3, T - .3], ['Juego de intuición', FIN, 999]])];
+  pie([['Elige antes de que se acabe el tiempo', V[1] + .3, T - .3], [${JSON.stringify(TIKTOK ? 'Sígueme para más retos' : 'Juego de intuición')}, FIN, 999]])];
 window.at = t => {
   partes.forEach(p => p(t));
   const cl = TIPO == 'color' ? 0 : rampa((t - T) / 1.9);
@@ -118,7 +119,7 @@ window.at = t => {
 };`;
 const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}${css}</style><body><script>{${dibujos}
 {const T=${T},FIN=${FIN},R=${R},MARCA=${JSON.stringify(MARCA).replace(/</g, '\\u003c')};${comun}${js}
-document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</script>`;
+document.querySelectorAll('.marca').forEach(e => document.body.append(e));${TIKTOK ? tiktok : ''}}}</script>`;
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'humo-')),
@@ -162,7 +163,7 @@ document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</sc
       }),
     );
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, `humo-${TIPO}.mp4`);
+      destino = path.join(SALIDA, `humo-${TIPO}${TIKTOK ? '-tiktok' : ''}.mp4`);
     execFileSync('python3', [path.join(__dirname, 'musica_recopilacion.py'), path.join(tmp, 'e.json'), wav], {
       stdio: 'inherit',
     });

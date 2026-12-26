@@ -120,4 +120,12 @@ const pintaHumo = t => {
   gl.uniform1f(u('t'), t + 20); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
   brasas.forEach((b, i) => b.setAttribute('opacity', (.7 + .2 * Math.sin(t * 5.1 + i) + .1 * Math.sin(t * 13.7 + i * 2)).toFixed(3)));
 };`;
-module.exports = { css, escena };
+// TikTok tapa la derecha y la parte baja: se reduce todo menos el tapiz, pegado arriba y a la izquierda.
+const REDUCE = 0.9;
+const tiktok = `
+{
+  const d = crear('todo', '', 'position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:scale(${REDUCE})');
+  [...document.body.children].forEach((e) => e != d && e.id != 'tapiz' && e.tagName != 'SCRIPT' && d.append(e));
+  humo.style.maskImage = 'linear-gradient(90deg,#000 90%,transparent)';
+}`;
+module.exports = { css, escena, tiktok, REDUCE };
