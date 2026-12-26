@@ -122,3 +122,5 @@ Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu
 ### La bola de humo
 
 `node videos/humo.js --prueba-de simbolo|color|bolas --guion` escribe el guion y muestra la respuesta sorteada; pásalo a `voz.py` y, si se quiere, a `voz_misteriosa.py voz voz2 -2 0.3`. Luego, `node videos/humo.js --prueba-de simbolo --resultado N --voz voz2` crea el corto vertical con esa misma respuesta.
+
+`node videos/humo_dificil.js` crea el nivel difícil, con tres rondas y solo música: la figura apenas se insinúa entre el humo. El escenario común está en `humo_escena.js`.
