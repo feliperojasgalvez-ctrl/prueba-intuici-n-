@@ -105,3 +105,12 @@ Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero`, `copas
 ### ¿Cambias de carta? con diez cartas
 
 `videos/cambio10.js` hace un Short con diez cartas: se abren ocho vacías y quedan dos. Termina con «Visita el canal Refugio Arcano». Se usa igual que `cambio.js`.
+
+### Paisajes para descansar
+
+Video horizontal con fotografías reales, movimiento lento y música.
+
+1. `python3 videos/fotos_a_tomas.py fotos.json tomas` da movimiento a las fotos (necesita `opencv-python-headless`).
+2. `node videos/paisajes.js lista.json salida.mp4` une las tomas con fundidos, frases y la música de `musica_paisajes.py`. También acepta grabaciones de video.
+
+Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu-mate-wallpapers-*` de Ubuntu; no se guardan aquí.
