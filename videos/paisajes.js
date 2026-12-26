@@ -23,11 +23,18 @@ L.tomas.forEach((x, i) => {
   t += x.dura - FUNDE;
 });
 const DURA = t + FUNDE;
+// Las frases duran 8 s y van en el centro de su toma.
+const centro = (x) => Math.max(FUNDE, (x.dura - 8) / 2);
 const capas = [
   { html: `<h1>${L.titulo}</h1><p>${L.subtitulo}</p>`, clase: 'centro', a: 1.5, b: 9 },
   ...L.tomas.flatMap((x, i) => [
     x.lugar && { html: x.lugar, clase: 'lugar', a: inicio[i] + (i ? 3 : 11), b: inicio[i] + (i ? 10 : 18) },
-    x.frase && { html: `<h2>${x.frase}</h2>`, clase: 'centro', a: inicio[i] + 12, b: inicio[i] + 20 },
+    x.frase && {
+      html: `<h2>${x.frase}</h2>`,
+      clase: 'centro',
+      a: inicio[i] + centro(x),
+      b: inicio[i] + centro(x) + 8,
+    },
   ]),
   { html: `<h2>${L.cierre}</h2><p>${L.marca}</p>`, clase: 'centro', a: DURA - 13, b: DURA - 3 },
 ].filter(Boolean);
@@ -60,7 +67,7 @@ h1{font:500 124px/1.05 Fr}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:600 4
           .map((c, k) => ({ ...c, k }))
           .filter((c) => c.a >= inicio[i] && c.a < inicio[i] + x.dura - FUNDE),
         lento = x.lento || 1;
-      let f = `[0:v]setpts=(PTS-STARTPTS)*${lento},fps=30,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},setsar=1,format=yuv420p${x.filtro ? ',' + x.filtro : ''}[v0]`;
+      let f = `[0:v]setpts=(PTS-STARTPTS)*${lento},framerate=fps=30:interp_start=0:interp_end=255:scene=100,scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H},setsar=1,format=yuv420p${x.filtro ? ',' + x.filtro : ''}[v0]`;
       const entradas = [];
       mias.forEach((c, j) => {
         const a = c.a - inicio[i],
@@ -148,7 +155,7 @@ h1{font:500 124px/1.05 Fr}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:600 4
         '-map',
         `${partes.length}:a`,
       ].concat(
-        `-c:v libx264 -preset ${PRUEBA ? 'ultrafast' : 'medium'} -crf 22 -maxrate 4M -bufsize 8M -pix_fmt yuv420p -af loudnorm=I=-18:TP=-2:LRA=9 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -t ${DURA}`.split(
+        `-c:v libx264 -preset ${PRUEBA ? 'ultrafast' : 'medium'} -crf 22 -maxrate ${L.megas || 4}M -bufsize ${(L.megas || 4) * 2}M -pix_fmt yuv420p -af loudnorm=I=-18:TP=-2:LRA=9 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -t ${DURA}`.split(
           ' ',
         ),
         salida,
