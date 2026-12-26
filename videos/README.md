@@ -118,3 +118,7 @@ Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu
 ### Corto de paisajes
 
 `node videos/corto_paisajes.js lista.json salida.mp4 portada.png` monta un corto vertical con tomas reales recortadas, frases, voz (hecha antes con `voz.py`) y la música de `musica_paisajes.py`. El formato de `lista.json` está al comienzo del archivo.
+
+### La bola de humo
+
+`node videos/humo.js --prueba-de simbolo|color|bolas --guion` escribe el guion y muestra la respuesta sorteada; pásalo a `voz.py` y, si se quiere, a `voz_misteriosa.py voz voz2 -2 0.3`. Luego, `node videos/humo.js --prueba-de simbolo --resultado N --voz voz2` crea el corto vertical con esa misma respuesta.
