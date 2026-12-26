@@ -34,8 +34,8 @@ const capas = [
 const css = `@font-face{font-family:Fr;font-weight:100 900;src:url(${pathToFileURL(RAIZ).href}/fuentes/fraunces.woff2)}
 @font-face{font-family:Qu;font-weight:300 700;src:url(${pathToFileURL(RAIZ).href}/fuentes/quicksand.woff2)}
 *{margin:0}body{width:${W}px;height:${H}px;background:transparent;color:#fff;text-shadow:0 2px 6px #0009,0 4px 40px #000b}
-.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;padding:0 220px}
-h1{font:500 124px/1.05 Fr}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:500 42px/1.3 Qu}
+.centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;padding:0 220px;background:radial-gradient(ellipse 58% 46% at center,#0a1020a6,#0a102000)}
+h1{font:500 124px/1.05 Fr}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:600 46px/1.3 Qu}
 .lugar{position:absolute;left:80px;bottom:70px;font:600 34px/1.2 Qu}`;
 
 (async () => {
@@ -148,7 +148,7 @@ h1{font:500 124px/1.05 Fr}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:500 4
         '-map',
         `${partes.length}:a`,
       ].concat(
-        `-c:v libx264 -preset ${PRUEBA ? 'ultrafast' : 'medium'} -crf 20 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -af loudnorm=I=-18:TP=-2:LRA=9 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -t ${DURA}`.split(
+        `-c:v libx264 -preset ${PRUEBA ? 'ultrafast' : 'medium'} -crf 22 -maxrate 4M -bufsize 8M -pix_fmt yuv420p -af loudnorm=I=-18:TP=-2:LRA=9 -c:a aac -b:a 192k -ar 48000 -movflags +faststart -t ${DURA}`.split(
           ' ',
         ),
         salida,
