@@ -1,6 +1,6 @@
 // Video de relajación con paisajes reales, frases breves y música.
 // Uso: node videos/paisajes.js lista.json salida.mp4 [--prueba]
-// lista.json: { "titulo", "subtitulo", "cierre", "marca", "tomas": [{ "archivo", "desde", "dura", "lento", "lugar", "frase" }] }
+// lista.json: { "presenta" (marca sobre el título, opcional), "titulo", "subtitulo", "cierre", "marca", "tomas": [{ "archivo", "desde", "dura", "lento", "lugar", "frase" }] }
 //   «desde» y «dura» en segundos de video final; «lento» 2 = a la mitad de velocidad. Las tomas se funden 2 s.
 const { chromium } = require('playwright');
 const { execFileSync, spawn } = require('child_process');
@@ -26,7 +26,12 @@ const DURA = t + FUNDE;
 // Las frases duran 8 s y van en el centro de su toma.
 const centro = (x) => Math.max(FUNDE, (x.dura - 8) / 2);
 const capas = [
-  { html: `<h1>${L.titulo}</h1><p>${L.subtitulo}</p>`, clase: 'centro', a: 1.5, b: 9 },
+  {
+    html: `${L.presenta ? `<h3>${L.presenta}</h3>` : ''}<h1>${L.titulo}</h1><p>${L.subtitulo}</p>`,
+    clase: 'centro',
+    a: 1.5,
+    b: 9,
+  },
   ...L.tomas.flatMap((x, i) => [
     x.lugar && { html: x.lugar, clase: 'lugar', a: inicio[i] + (i ? 3 : 11), b: inicio[i] + (i ? 10 : 18) },
     x.frase && {
@@ -42,7 +47,7 @@ const css = `@font-face{font-family:Fr;font-weight:100 900;src:url(${pathToFileU
 @font-face{font-family:Qu;font-weight:300 700;src:url(${pathToFileURL(RAIZ).href}/fuentes/quicksand.woff2)}
 *{margin:0}body{width:${W}px;height:${H}px;background:transparent;color:#fff;text-shadow:0 2px 6px #0009,0 4px 40px #000b}
 .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;padding:0 220px;background:radial-gradient(ellipse 58% 46% at center,#0a1020a6,#0a102000)}
-h1{font:500 124px/1.05 Fr}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:600 46px/1.3 Qu}
+h1{font:500 124px/1.05 Fr}h3{font:500 68px/1.2 Fr;color:#ffe3b0;letter-spacing:.06em}h2{font:400 76px/1.2 Fr;text-wrap:balance}p{font:600 46px/1.3 Qu}
 .lugar{position:absolute;left:80px;bottom:70px;font:600 34px/1.2 Qu}`;
 
 (async () => {
