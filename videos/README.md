@@ -114,3 +114,7 @@ Video horizontal con fotografías reales, movimiento lento y música.
 2. `node videos/paisajes.js lista.json salida.mp4` une las tomas con fundidos, frases y la música de `musica_paisajes.py`. También acepta grabaciones de video.
 
 Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu-mate-wallpapers-*` de Ubuntu; no se guardan aquí.
+
+### Corto de paisajes
+
+`node videos/corto_paisajes.js lista.json salida.mp4 portada.png` monta un corto vertical con tomas reales recortadas, frases, voz (hecha antes con `voz.py`) y la música de `musica_paisajes.py`. El formato de `lista.json` está al comienzo del archivo.
