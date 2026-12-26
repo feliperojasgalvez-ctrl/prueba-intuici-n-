@@ -101,3 +101,7 @@ Con `--corto` y un nombre (`luna`, `color`, `jardin`, `espejo`, `numero`, `copas
 ### Si las cartas del tarot hablaran
 
 `videos/si_hablaran.js` hace un Reel en el que diez arcanos dicen una frase, cada uno con su voz. Los pasos están al principio del archivo. Usa las imágenes de `videos/cartas` y guarda dos videos: con voz y sin ella.
+
+### ¿Cambias de carta? con diez cartas
+
+`videos/cambio10.js` hace un Short con diez cartas: se abren ocho vacías y quedan dos. Termina con «Visita el canal Refugio Arcano». Se usa igual que `cambio.js`.
