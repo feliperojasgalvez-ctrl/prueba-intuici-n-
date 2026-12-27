@@ -11,6 +11,7 @@ const fs = require('fs'),
 const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
 const { emblema, arco } = require('./logo');
+const { naipes } = require('./naipes');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -92,22 +93,7 @@ const cielo = lienzo(1080, 1920).getContext('2d'), estrellas = [];
 while (estrellas.length < 170) { const a = azar() * 1080, b = azar() * 1900, texto = (b > 300 && b < 545) || (b > 1160 && b < 1500); if (!texto || a < 60 || a > 1020) estrellas.push([a, b, .7 + azar() ** 4 * 1.9, azar() * 6.3, .15 + .55 * azar()]); }
 const pintaCielo = t => { cielo.clearRect(0, 0, 1080, 1920); estrellas.forEach(([a, b, r, f, o]) => { cielo.fillStyle = 'rgba(255,248,232,' + o * (.75 + .25 * Math.sin(t * 1.4 + f)) + ')'; cielo.beginPath(); cielo.arc(a, b, r, 0, 7); cielo.fill(); }); };
 
-// Naipes: dorso en tinta oscura con filetes dorados y caras en marfil con tres arcanos.
-const ORO = '<defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3b0"/><stop offset=".45" stop-color="#b88a45"/><stop offset=".6" stop-color="#f1d596"/><stop offset="1" stop-color="#a97b3a"/></linearGradient><linearGradient id="noche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1950"/><stop offset="1" stop-color="#0c0a28"/></linearGradient><linearGradient id="marfil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#eadfc6"/></linearGradient></defs>';
-const rayos = (cx, cy, a, b, n, w, c = 'url(#oro)', alt = 1) => Array.from({ length: n }, (_, i) => { const g = i * 2 * Math.PI / n, r = i % 2 ? a + (b - a) * alt : b; return '<path d="M' + (cx + a * Math.cos(g)).toFixed(1) + ' ' + (cy + a * Math.sin(g)).toFixed(1) + 'L' + (cx + r * Math.cos(g)).toFixed(1) + ' ' + (cy + r * Math.sin(g)).toFixed(1) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }).join('');
-const punta = (cx, cy, r, k, n, fill, extra = '') => { let d = ''; for (let i = 0; i < n * 2; i++) { const g = i * Math.PI / n - Math.PI / 2, q = i % 2 ? r * k : r; d += (i ? 'L' : 'M') + (cx + q * Math.cos(g)).toFixed(1) + ' ' + (cy + q * Math.sin(g)).toFixed(1); } return '<path d="' + d + 'Z" fill="' + fill + '" ' + extra + '/>'; };
-const aro = (r, w, c = 'url(#oro)', x = 145, y = 225) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
-const svg = x => '<svg viewBox="0 0 290 450">' + ORO + x + '</svg>';
-const EMBLEMA = ${JSON.stringify(emblema('url(#oro)', '#14113c'))};
-const dorso = svg('<rect width="290" height="450" fill="url(#noche)"/><rect x="12" y="12" width="266" height="426" rx="10" fill="none" stroke="url(#oro)" stroke-width="2.5"/><rect x="21" y="21" width="248" height="408" rx="6" fill="none" stroke="url(#oro)" stroke-width="1"/>' +
-  aro(112, 1) + rayos(145, 225, 104, 111, 72, .8) + '<g transform="translate(145 225) scale(.44) translate(-427 -357)">' + EMBLEMA + '</g>' +
-  [[145, 66], [145, 384]].map(([x, y]) => punta(x, y, 20, .22, 4, 'url(#oro)') + aro(27, .9, 'url(#oro)', x, y)).join('') + [[45, 45], [245, 45], [45, 405], [245, 405]].map(([x, y]) => punta(x, y, 11, .25, 4, 'url(#oro)')).join(''));
-const TINTA = '#221a55';
-const cara = (num, nombre, dibujo) => svg('<rect width="290" height="450" fill="url(#marfil)"/><rect x="12" y="12" width="266" height="426" rx="10" fill="none" stroke="#b88a45" stroke-width="2.5"/><rect x="21" y="21" width="248" height="408" rx="6" fill="none" stroke="#b88a45" stroke-width="1"/><text x="145" y="66" text-anchor="middle" font-family="Fr" font-weight="500" font-size="25" fill="' + TINTA + '" letter-spacing="2">' + num + '</text>' + dibujo + '<path d="M75 372H215" stroke="#b88a45"/><text x="145" y="406" text-anchor="middle" font-family="Fr" font-weight="600" font-size="' + (nombre.length > 8 ? 22 : 26) + '" fill="' + TINTA + '" letter-spacing="2.5">' + nombre + '</text>');
-const LUNA = cara('XVIII', 'LA LUNA', rayos(145, 215, 92, 112, 40, 1.4, '#b88a45', .5) + aro(84, 1.4, '#b88a45', 145, 215) + '<path d="M172 146A74 74 0 1 0 172 284A60 74 0 0 1 172 146Z" fill="' + TINTA + '"/>' + punta(178, 215, 21, .24, 4, '#b88a45') + punta(202, 178, 9, .26, 4, TINTA) + punta(202, 252, 9, .26, 4, TINTA) + punta(145, 340, 9, .26, 4, '#b88a45'));
-const SOL = cara('XIX', 'EL SOL', punta(145, 215, 108, .56, 16, 'none', 'stroke="' + TINTA + '" stroke-width="2" stroke-linejoin="round"') + '<circle cx="145" cy="215" r="48" fill="#b88a45"/>' + aro(56, 1.4, TINTA, 145, 215));
-const ESTRELLA = cara('XVII', 'LA ESTRELLA', aro(98, 1.4, '#b88a45', 145, 215) + punta(145, 215, 92, .34, 8, TINTA) + punta(145, 215, 40, .4, 8, '#b88a45') + punta(145, 340, 9, .26, 4, '#b88a45'));
-
+${naipes}
 const mesa = crear('mesa'), otras = [ESTRELLA, SOL];
 const naipes = [0, 1, 2].map(i => { const d = crear('naipe', '<div>' + dorso + '<i></i></div><div>' + (i == R ? LUNA : otras[i > R ? i - 1 : i]) + '<i></i></div>', 'left:' + (70 + i * 325) + 'px'); mesa.append(d); return d; });
 const nums = [0, 1, 2].map(i => { const d = crear('num', i + 1, 'left:' + (70 + i * 325) + 'px'); mesa.append(d); return d; });
