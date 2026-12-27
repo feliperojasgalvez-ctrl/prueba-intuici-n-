@@ -18,6 +18,8 @@ import android.content.pm.ApplicationInfo;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import org.junit.Before;
@@ -144,6 +146,40 @@ public class WidgetsTest {
     }
 
     @Test
+    public void dosDeMediaFilaQuedanLadoALado() {
+        int a = anadido();
+        int b = anadido();
+        assertEquals(2, zona.getChildCount());
+        widgets.ponerMedio(a, true);
+        assertEquals("Uno solo no arrastra al otro", 2, zona.getChildCount());
+        widgets.ponerMedio(b, true);
+        assertEquals(1, zona.getChildCount());
+
+        shadowOf(Looper.getMainLooper()).idle();
+        ViewGroup fila = (ViewGroup) zona.getChildAt(0);
+        View izquierda = fila.getChildAt(0);
+        View derecha = fila.getChildAt(1);
+        assertTrue(izquierda.getWidth() > 0);
+        assertEquals(izquierda.getWidth(), derecha.getWidth(), 1);
+        assertTrue(derecha.getLeft() > izquierda.getRight());
+
+        widgets.ponerAltura(b, 200);
+        assertEquals(200, ajustes.getInt("widgetAlto" + a, 0));
+        widgets.ponerMedio(a, false);
+        assertEquals(2, zona.getChildCount());
+    }
+
+    @Test
+    public void elNuevoOcupaElHuecoYElTerceroBajaDeFila() {
+        widgets.ponerMedio(anadido(), true);
+        anadido();
+        assertEquals(1, zona.getChildCount());
+        int tercero = anadido();
+        assertEquals(2, zona.getChildCount());
+        assertFalse(ajustes.getBoolean("widgetMedio" + tercero, false));
+    }
+
+    @Test
     public void quitarLoBorra() {
         int id = anadido();
         widgets.quitar(id);
@@ -171,7 +207,7 @@ public class WidgetsTest {
     private void toque(int accion, float y) {
         long t = SystemClock.uptimeMillis();
         MotionEvent e = MotionEvent.obtain(t, t, accion, 50, y, 0);
-        zona.getChildAt(0).dispatchTouchEvent(e);
+        ((ViewGroup) zona.getChildAt(0)).getChildAt(0).dispatchTouchEvent(e);
         e.recycle();
     }
 
@@ -183,8 +219,7 @@ public class WidgetsTest {
 
     private int anadido() {
         widgets.anadir(info);
-        aceptar(HostSimulado.asignados.get(0));
-        assertEquals(1, widgets.ids().size());
-        return widgets.ids().get(0);
+        aceptar(HostSimulado.siguiente - 1);
+        return widgets.ids().get(widgets.ids().size() - 1);
     }
 }

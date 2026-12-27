@@ -4,7 +4,7 @@ Pantalla de inicio (launcher) minimalista para Android 8 o superior: fondo negro
 
 - Deslizar hacia arriba: todas las apps. Hacia abajo: volver.
 - Mantener pulsada una app: añadirla a inicio, quitarla, subirla, ver su información o desinstalarla.
-- Mantener pulsado un widget: cambiar su altura, subirlo, configurarlo o quitarlo.
+- Mantener pulsado un widget: cambiar su altura, ocupar media fila (dos seguidos quedan lado a lado), subirlo, configurarlo o quitarlo.
 - Mantener pulsado el fondo: añadir widgets, estilo e imagen de fondo, color de acento, íconos y pantalla de inicio predeterminada.
 
 ## Compilar
