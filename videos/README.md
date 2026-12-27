@@ -126,3 +126,7 @@ Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu
 `node videos/humo_dificil.js` crea el nivel difícil, con tres rondas y solo música: la figura apenas se insinúa entre el humo. El escenario común está en `humo_escena.js`.
 
 Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que tapa TikTok, y terminan invitando a seguir la cuenta.
+
+### Humo de colores para YouTube
+
+`node videos/humo_colores.js` crea el video horizontal de 3 minutos con 12 rondas en dos partes y sin voz. Las dos canciones salen de `musica_humo.py`. Las respuestas se sortean; para repetir unas concretas, usa `--resultados` con los 12 números que muestra al terminar.

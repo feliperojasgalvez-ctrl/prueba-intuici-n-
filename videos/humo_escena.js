@@ -72,23 +72,25 @@ void main(){
   gl_FragColor=vec4(col,al);
 }`;
 const escena = `
+// Medidas del video y centro de la luz; CUADRO permite cambiarlas ({ AN, AL, CX, CY, W, H }).
+const { AN, AL, CX, CY, W, H } = typeof CUADRO == 'undefined' ? { AN: 1080, AL: 1920, CX: 540, CY: 800, W: 720, H: 1280 } : CUADRO;
 // Tapiz: flores y hojas dibujadas al azar (siempre igual) y reflejadas a los lados.
 const lienzo = id => { const c = document.createElement('canvas'); c.id = id; document.body.append(c); return c; };
 {
-  const c = lienzo('tapiz'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+  const c = lienzo('tapiz'); c.width = AN; c.height = AL; const x = c.getContext('2d');
   let s = 77; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const g0 = x.createLinearGradient(0, 0, 0, 1920); g0.addColorStop(0, '#1d0f13'); g0.addColorStop(1, '#241218'); x.fillStyle = g0; x.fillRect(0, 0, 1080, 1920);
+  const g0 = x.createLinearGradient(0, 0, 0, AL); g0.addColorStop(0, '#1d0f13'); g0.addColorStop(1, '#241218'); x.fillStyle = g0; x.fillRect(0, 0, AN, AL);
   const flor = (r, tono) => { const n = 5 + Math.floor(az() * 4); for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { x.save(); x.rotate((i + k / 2) * 2 * Math.PI / n); x.beginPath(); x.ellipse(0, -r * (k ? .38 : .62), r * (k ? .2 : .32), r * (k ? .34 : .46), 0, 0, 7); x.fillStyle = k ? 'rgba(214,150,104,.42)' : tono; x.fill(); x.strokeStyle = 'rgba(232,180,130,.35)'; x.lineWidth = 2; x.stroke(); x.restore(); } x.beginPath(); x.arc(0, 0, r * .17, 0, 7); x.fillStyle = 'rgba(245,205,150,.55)'; x.fill(); };
   const hoja = l => { x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(l * .5, -l * .42, l, 0); x.quadraticCurveTo(l * .5, l * .42, 0, 0); x.fillStyle = 'rgba(140,92,62,.42)'; x.fill(); x.strokeStyle = 'rgba(220,165,115,.32)'; x.lineWidth = 2; x.stroke(); x.beginPath(); x.moveTo(0, 0); x.lineTo(l * .85, 0); x.stroke(); };
   const pinta = () => { s = 77; for (let k = 0; k < 9; k++) { const X = 40 + (k % 3) * 200 + az() * 40, Y = 70 + Math.floor(k / 3) * 400 + az() * 130 + (k % 2) * 90; x.save(); x.translate(X, Y); x.rotate(az() * 6); x.strokeStyle = 'rgba(200,145,100,.36)'; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(90, -60, 120, 90, 230, 40); x.stroke(); for (let i = 0; i < 7; i++) { const u = .15 + i * .125; x.save(); x.translate(230 * u, 34 * Math.sin(u * 5) - 4); x.rotate((i % 2 ? 1 : -1) * (.7 + az() * .5)); hoja(58 + az() * 34); x.restore(); } flor(66 + az() * 34, 'rgba(150,72,62,.55)'); x.translate(230, 40); flor(36 + az() * 16, 'rgba(120,70,96,.55)'); x.restore(); } };
-  pinta(); x.save(); x.translate(1080, 0); x.scale(-1, 1); pinta(); x.restore();
+  pinta(); x.save(); x.translate(AN, 0); x.scale(-1, 1); pinta(); x.restore();
   // Mesa con mantel oscuro y un filo de luz.
-  const my = MESA, g1 = x.createLinearGradient(0, my - 40, 0, 1920); g1.addColorStop(0, '#2a141a'); g1.addColorStop(.35, '#170b10'); g1.addColorStop(1, '#0a0507');
-  x.beginPath(); x.moveTo(0, my + 50); x.quadraticCurveTo(540, my - 60, 1080, my + 50); x.lineTo(1080, 1920); x.lineTo(0, 1920); x.fillStyle = g1; x.fill(); x.strokeStyle = 'rgba(226,170,118,.4)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, my + 50); x.quadraticCurveTo(540, my - 60, 1080, my + 50); x.stroke();
-  const g2 = x.createRadialGradient(540, 800, 120, 540, 860, 1080); g2.addColorStop(0, 'rgba(0,0,0,.12)'); g2.addColorStop(.45, 'rgba(8,3,6,.5)'); g2.addColorStop(1, 'rgba(5,2,4,.94)'); x.fillStyle = g2; x.fillRect(0, 0, 1080, 1920);
-  const g3 = x.createRadialGradient(540, my - 40, 0, 540, my - 40, 560); g3.addColorStop(0, 'rgba(255,160,84,.3)'); g3.addColorStop(1, 'rgba(255,150,80,0)'); x.fillStyle = g3; x.fillRect(0, 0, 1080, 1920);
+  const my = MESA, g1 = x.createLinearGradient(0, my - 40, 0, AL); g1.addColorStop(0, '#2a141a'); g1.addColorStop(.35, '#170b10'); g1.addColorStop(1, '#0a0507');
+  x.beginPath(); x.moveTo(0, my + 50); x.quadraticCurveTo(CX, my - 60, AN, my + 50); x.lineTo(AN, AL); x.lineTo(0, AL); x.fillStyle = g1; x.fill(); x.strokeStyle = 'rgba(226,170,118,.4)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, my + 50); x.quadraticCurveTo(CX, my - 60, AN, my + 50); x.stroke();
+  const g2 = x.createRadialGradient(CX, CY, 120, CX, CY + 60, 1080); g2.addColorStop(0, 'rgba(0,0,0,.12)'); g2.addColorStop(.45, 'rgba(8,3,6,.5)'); g2.addColorStop(1, 'rgba(5,2,4,.94)'); x.fillStyle = g2; x.fillRect(0, 0, AN, AL);
+  const g3 = x.createRadialGradient(CX, my - 40, 0, CX, my - 40, 560); g3.addColorStop(0, 'rgba(255,160,84,.3)'); g3.addColorStop(1, 'rgba(255,150,80,0)'); x.fillStyle = g3; x.fillRect(0, 0, AN, AL);
 }
-const humo = lienzo('humo'), W = 720, H = 1280; humo.width = W; humo.height = H;
+const humo = lienzo('humo'); humo.width = W; humo.height = H;
 const gl = humo.getContext('webgl', { premultipliedAlpha: true, preserveDrawingBuffer: true, alpha: true });
 const sh = (k, f) => { const o = gl.createShader(k); gl.shaderSource(o, f); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
 const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, ${JSON.stringify(frag)})); gl.linkProgram(pr); gl.useProgram(pr);
