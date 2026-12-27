@@ -1,5 +1,5 @@
 // Reel de Instagram que invita al canal de YouTube: un reto rápido, fragmentos reales de los videos y el nombre del canal. Sin voz.
-// Uso: node videos/promo_canal.js --clips clips.json [--canal "@RefugioArcano-m6c"] [--resultado 1-3] [--fotos carpeta]
+// Uso: node videos/promo_canal.js --clips clips.json [--canal "@RefugioArcano6"] [--resultado 1-3] [--fotos carpeta]
 // clips.json: [{ "video": "ruta.mp4", "desde": 12.5, "texto": "Retos de intuición" }, ...]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -13,7 +13,7 @@ const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
-const CANAL = valor('--canal') || '@RefugioArcano-m6c',
+const CANAL = valor('--canal') || '@RefugioArcano6',
   FOTOS = valor('--fotos'),
   R = valor('--resultado') ? Number(valor('--resultado')) - 1 : randomInt(3);
 if (![0, 1, 2].includes(R)) throw new Error('--resultado debe ir de 1 a 3');
