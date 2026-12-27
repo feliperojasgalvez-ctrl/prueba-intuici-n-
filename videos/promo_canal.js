@@ -10,6 +10,7 @@ const fs = require('fs'),
   path = require('path');
 const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
+const { emblema, arco } = require('./logo');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -27,6 +28,9 @@ const PULSO = 3.25 / 4,
   FIN = CANAL_EN + CLIPS.length * CADA,
   DURA = FIN + 8 * PULSO,
   CUADROS = Math.ceil((CADA + 0.4) * FPS);
+// Se incrusta porque una máscara no puede leer otro archivo local.
+const NOMBRE =
+  'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'logo-nombre.png')).toString('base64');
 const css = `
 body{background:#05061a}
 canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
@@ -49,8 +53,10 @@ canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
 .pasos{position:absolute;left:90px;top:1496px;width:900px;display:flex;gap:14px}
 .pasos i{flex:1;height:4px;border-radius:2px;background:#ffffff2e;overflow:hidden}
 .pasos b{display:block;height:4px;background:#ecd195;transform-origin:0 0}
-.filete{position:absolute;left:390px;top:1186px;width:300px;height:2px;background:linear-gradient(90deg,#ecd19500,#ecd195,#ecd19500)}
-.canal{position:absolute;left:190px;width:696px;top:1366px;height:112px;border-radius:58px;border:2px solid #ecd195;background:#0b0a26cc;color:#fff;font:600 48px/108px Qu;text-align:center}
+.logo{position:absolute;left:67px;top:322px;width:887px;height:858px}
+.logo svg{position:absolute;left:0;top:0;width:887px;height:858px;overflow:visible;filter:drop-shadow(0 6px 18px #02020e99)}
+.logo div{position:absolute;left:93px;top:636px;width:715px;height:218px;background:linear-gradient(100deg,#f7e3b0,#d2a65c 38%,#f4dca2 58%,#c3954d);-webkit-mask:url(${NOMBRE}) 0 0/100% 100%}
+.canal{position:absolute;left:190px;width:696px;top:1378px;height:112px;border-radius:58px;border:2px solid #ecd195;background:#0b0a26cc;color:#fff;font:600 48px/108px Qu;text-align:center}
 .canal i{display:inline-block;margin-right:22px;border:15px solid transparent;border-left:25px solid #ecd195;border-right:0;vertical-align:-2px}
 .cuadros{display:none}`;
 
@@ -59,7 +65,7 @@ const TT = ${T}, C0 = ${CANAL_EN}, CADA = ${CADA}, PULSO = ${PULSO}, NC = ${CLIP
 let semilla = 41; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 const s3 = z => { const q = lim(z); return q * q * (3 - 2 * q); }, s5 = z => { const q = lim(z); return q * q * q * (q * (q * 6 - 15) + 10); };
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; document.body.append(c); return c; };
-// Fondo: noche con niebla lenta y, al final, una Luna con relieve.
+// Fondo: noche con niebla lenta y, al final, un resplandor detrás del logo.
 const gl = lienzo(720, 1280).getContext('webgl', { preserveDrawingBuffer: true });
 const sombra = (tipo, texto) => { const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
 const prog = gl.createProgram();
@@ -68,8 +74,6 @@ gl.attachShader(prog, sombra(gl.FRAGMENT_SHADER, \`precision highp float; unifor
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
-float crater(vec2 p){vec2 i=floor(p),f=fract(p);float s=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=vec2(h(i+g),h(i+g+7.7));float r=.12+.3*h(i+g+3.1)*h(i+g+5.3),d=length(g+o-f)/r;s+=(smoothstep(1.25,1.,d)*smoothstep(.75,1.,d)-.8*smoothstep(1.,.5,d))*r;}return s;}
-float relieve(vec2 q){return fbm(q*4.+9.)*.42+crater(q*2.6+4.)*.2+crater(q*6.+1.)*.13+crater(q*13.+2.)*.06;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,1280.-gl_FragCoord.y)*1.5;
   vec3 c=mix(vec3(.014,.016,.055),vec3(.05,.036,.125),smoothstep(0.,1300.,p.y));
@@ -77,14 +81,8 @@ void main(){
   vec2 u=p/620.; float f=fbm(u+vec2(t*.05,-t*.02)+1.4*fbm(u*1.3-vec2(t*.03,0.)));
   float centro=exp(-dot((p-vec2(540.,900.))/vec2(620.,560.),(p-vec2(540.,900.))/vec2(620.,560.)));
   c+=vec3(.2,.13,.4)*pow(f,2.2)*(.35+1.1*centro)+vec3(.12,.075,.26)*centro*foco;
-  float R=285.; vec2 q=(p-vec2(540.,mix(860.,665.,luna)))/R; float d=length(q);
-  float on=smoothstep(0.,.5,luna);
-  c+=vec3(.42,.33,.72)*exp(-max(d-1.,0.)*2.6)*.55*on;
-  if(d<1.01&&on>0.){ vec2 b=q/(1.+.35*sqrt(max(0.,1.-d*d))); float e=.012,r0=relieve(b);
-    vec2 g=vec2(relieve(b+vec2(e,0.))-r0,relieve(b+vec2(0.,e))-r0)/e; vec3 m=normalize(vec3(q-g*.13,sqrt(max(.0,1.-d*d))+.12));
-    float mar=smoothstep(.4,.62,fbm(b*1.9+vec2(2.3,6.1))), a=mix(.98,.42,mar)*(.82+.36*fbm(b*8.));
-    float l=pow(max(0.,dot(m,normalize(vec3(-.5,-.42,.76)))),.8);
-    vec3 k=vec3(1.,.95,.87)*a*l*1.08+vec3(.05,.04,.1); c=mix(c,k,smoothstep(1.005,.99,d)*on); }
+  float d=length((p-vec2(540.,740.))/vec2(330.,350.));
+  c+=vec3(.36,.26,.66)*exp(-d*d*1.15)*.62*luna;
   c*=1.-.45*pow(length((p-vec2(540.,960.))/vec2(1000.,1300.)),2.);
   c+=(h(gl_FragCoord.xy+t)-.5)/200.;
   gl_FragColor=vec4(pow(max(c,0.),vec3(.86)),1.);}\`));
@@ -92,7 +90,7 @@ gl.linkProgram(prog); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.cre
 const u = k => gl.getUniformLocation(prog, k);
 const cielo = lienzo(1080, 1920).getContext('2d'), estrellas = [];
 while (estrellas.length < 170) { const a = azar() * 1080, b = azar() * 1900, texto = (b > 300 && b < 545) || (b > 1160 && b < 1500); if (!texto || a < 60 || a > 1020) estrellas.push([a, b, .7 + azar() ** 4 * 1.9, azar() * 6.3, .15 + .55 * azar()]); }
-const pintaCielo = t => { cielo.clearRect(0, 0, 1080, 1920); const L = s3((t - FIN) / 1.2); estrellas.forEach(([a, b, r, f, o]) => { if (L > 0 && Math.hypot(a - 540, b - 665) < 330) return; cielo.fillStyle = 'rgba(255,248,232,' + o * (.75 + .25 * Math.sin(t * 1.4 + f)) + ')'; cielo.beginPath(); cielo.arc(a, b, r, 0, 7); cielo.fill(); }); };
+const pintaCielo = t => { cielo.clearRect(0, 0, 1080, 1920); estrellas.forEach(([a, b, r, f, o]) => { cielo.fillStyle = 'rgba(255,248,232,' + o * (.75 + .25 * Math.sin(t * 1.4 + f)) + ')'; cielo.beginPath(); cielo.arc(a, b, r, 0, 7); cielo.fill(); }); };
 
 // Naipes: dorso en tinta oscura con filetes dorados y caras en marfil con tres arcanos.
 const ORO = '<defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7e3b0"/><stop offset=".45" stop-color="#b88a45"/><stop offset=".6" stop-color="#f1d596"/><stop offset="1" stop-color="#a97b3a"/></linearGradient><linearGradient id="noche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1950"/><stop offset="1" stop-color="#0c0a28"/></linearGradient><linearGradient id="marfil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#eadfc6"/></linearGradient></defs>';
@@ -100,9 +98,10 @@ const rayos = (cx, cy, a, b, n, w, c = 'url(#oro)', alt = 1) => Array.from({ len
 const punta = (cx, cy, r, k, n, fill, extra = '') => { let d = ''; for (let i = 0; i < n * 2; i++) { const g = i * Math.PI / n - Math.PI / 2, q = i % 2 ? r * k : r; d += (i ? 'L' : 'M') + (cx + q * Math.cos(g)).toFixed(1) + ' ' + (cy + q * Math.sin(g)).toFixed(1); } return '<path d="' + d + 'Z" fill="' + fill + '" ' + extra + '/>'; };
 const aro = (r, w, c = 'url(#oro)', x = 145, y = 225) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"/>';
 const svg = x => '<svg viewBox="0 0 290 450">' + ORO + x + '</svg>';
+const EMBLEMA = ${JSON.stringify(emblema('url(#oro)', '#14113c'))};
 const dorso = svg('<rect width="290" height="450" fill="url(#noche)"/><rect x="12" y="12" width="266" height="426" rx="10" fill="none" stroke="url(#oro)" stroke-width="2.5"/><rect x="21" y="21" width="248" height="408" rx="6" fill="none" stroke="url(#oro)" stroke-width="1"/>' +
-  aro(100, 1.2) + aro(94, .7) + rayos(145, 225, 62, 90, 48, 1.1, 'url(#oro)', .55) + aro(56, 1.2) + punta(145, 225, 52, .3, 8, 'none', 'stroke="url(#oro)" stroke-width="1.6" stroke-linejoin="round"') + punta(145, 225, 30, .36, 4, 'url(#oro)') +
-  [[145, 74], [145, 376]].map(([x, y]) => punta(x, y, 20, .22, 4, 'url(#oro)') + aro(29, .9, 'url(#oro)', x, y)).join('') + [[45, 45], [245, 45], [45, 405], [245, 405]].map(([x, y]) => punta(x, y, 11, .25, 4, 'url(#oro)')).join(''));
+  aro(112, 1) + rayos(145, 225, 104, 111, 72, .8) + '<g transform="translate(145 225) scale(.44) translate(-427 -357)">' + EMBLEMA + '</g>' +
+  [[145, 66], [145, 384]].map(([x, y]) => punta(x, y, 20, .22, 4, 'url(#oro)') + aro(27, .9, 'url(#oro)', x, y)).join('') + [[45, 45], [245, 45], [45, 405], [245, 405]].map(([x, y]) => punta(x, y, 11, .25, 4, 'url(#oro)')).join(''));
 const TINTA = '#221a55';
 const cara = (num, nombre, dibujo) => svg('<rect width="290" height="450" fill="url(#marfil)"/><rect x="12" y="12" width="266" height="426" rx="10" fill="none" stroke="#b88a45" stroke-width="2.5"/><rect x="21" y="21" width="248" height="408" rx="6" fill="none" stroke="#b88a45" stroke-width="1"/><text x="145" y="66" text-anchor="middle" font-family="Fr" font-weight="500" font-size="25" fill="' + TINTA + '" letter-spacing="2">' + num + '</text>' + dibujo + '<path d="M75 372H215" stroke="#b88a45"/><text x="145" y="406" text-anchor="middle" font-family="Fr" font-weight="600" font-size="' + (nombre.length > 8 ? 22 : 26) + '" fill="' + TINTA + '" letter-spacing="2.5">' + nombre + '</text>');
 const LUNA = cara('XVIII', 'LA LUNA', rayos(145, 215, 92, 112, 40, 1.4, '#b88a45', .5) + aro(84, 1.4, '#b88a45', 145, 215) + '<path d="M172 146A74 74 0 1 0 172 284A60 74 0 0 1 172 146Z" fill="' + TINTA + '"/>' + punta(178, 215, 21, .24, 4, '#b88a45') + punta(202, 178, 9, .26, 4, TINTA) + punta(202, 252, 9, .26, 4, TINTA) + punta(145, 340, 9, .26, 4, '#b88a45'));
@@ -120,8 +119,8 @@ const partes = [
   linea('ERA LA CARTA', TT + .45, C0 - .25, 366, ANTE), linea(['Uno', 'Dos', 'Tres'][R], TT + .55, C0 - .25, 418, TIT), linea('¿La encontraste?', TT + .9, C0 - .25, 1262, SUB),
   linea('EN YOUTUBE', C0 + .05, FIN - .25, 366, ANTE), linea('Hay mucho más', C0 + .15, FIN - .25, 412, TIT),
   ...${JSON.stringify(CLIPS.map((c) => c.texto))}.map((s, i) => linea(s, C0 + .1 + i * CADA, C0 + (i + 1) * CADA - .22, 1402, 'font:400 54px/1.35 Fr;color:#fff')),
-  linea('Refugio Arcano', FIN + .55, 999, 1026, 'font:400 118px/1.2 Fr;color:#f4deaa'), linea('INTUICIÓN  ·  TAROT  ·  CALMA', FIN + 1, 999, 1214, ANTE + ';white-space:pre'), linea('Búscame en YouTube', FIN + 1.3, 999, 1288, 'font:500 38px/1.4 Qu;color:#fffc')];
-const reloj = crear('reloj'), filete = crear('filete');
+  linea('INTUICIÓN  ·  TAROT  ·  CALMA', FIN + 1, 999, 1222, ANTE + ';white-space:pre'), linea('Búscame en YouTube', FIN + 1.3, 999, 1298, 'font:500 38px/1.4 Qu;color:#fffc')];
+const reloj = crear('reloj'), logo = crear('logo', '<svg viewBox="0 0 806 780">' + ORO.replace('id="oro" x1="0" y1="0" x2="1" y2="1"', 'id="oro2" gradientUnits="userSpaceOnUse" x1="130" y1="50" x2="720" y2="640"') + ${JSON.stringify(emblema('url(#oro2)', '#120e33') + arco('url(#oro2)'))} + '</svg><div></div>');
 const clips = Array.from({ length: NC }, () => { const d = crear('clip'), c = document.createElement('canvas'); c.width = 900; c.height = 810; d.append(c); return [d, c, c.getContext('2d')]; });
 const borde = crear('borde'), pasos = crear('pasos', '<i><b></b></i>'.repeat(NC)), barras = [...pasos.querySelectorAll('b')];
 const canal = crear('canal', '<i></i>'); canal.append(${JSON.stringify(CANAL).replace(/</g, '\\u003c')});
@@ -163,7 +162,8 @@ window.at = t => {
     c.style.transform = 'scale(' + (1.035 - .035 * a / dura) + ') translateX(' + (i ? 7 * (1 - e) : 0) + '%)';
   });
   barras.forEach((b, i) => { b.style.transform = 'scaleX(' + lim((t - C0 - i * CADA) / CADA) + ')'; });
-  const w = s5((t - FIN - .9) / .8); filete.style.opacity = t > FIN ? w : 0; filete.style.transform = 'scaleX(' + w + ')';
+  const w = s5((t - FIN - .15) / 1.1); logo.style.visibility = t > FIN ? '' : 'hidden'; logo.style.opacity = w; logo.style.transform = 'scale(' + (.93 + .07 * w + .012 * lim((t - FIN) / 6)) + ')';
+  logo.lastChild.style.clipPath = 'inset(0 ' + 100 * (1 - s5((t - FIN - .6) / 1)) + '% 0 0)';
   const b = s5((t - FIN - 1.6) / .8); canal.style.opacity = t > FIN ? b : 0; canal.style.transform = 'translateY(' + 24 * (1 - b) + 'px)';
   canal.style.boxShadow = '0 0 ' + (24 + 14 * Math.sin((t - FIN) * 2.4)) + 'px rgba(236,209,149,' + .35 * b + ')';
 };`;
