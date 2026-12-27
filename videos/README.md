@@ -130,3 +130,5 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 ### Humo de colores para YouTube
 
 `node videos/humo_colores.js` crea el video horizontal de 3 minutos con 12 rondas en dos partes y sin voz. Las dos canciones salen de `musica_humo.py`. Las respuestas se sortean; para repetir unas concretas, usa `--resultados` con los 12 números que muestra al terminar.
+
+`node videos/humo_colores_promo.js` crea el corto vertical que lo promociona: una ronda sorteada, un adelanto de la parte 2 y la invitación al video completo.

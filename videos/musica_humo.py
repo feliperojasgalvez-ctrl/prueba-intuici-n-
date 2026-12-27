@@ -1,5 +1,6 @@
 """Dos canciones originales para humo_colores.js: un vals misterioso en re menor y, desde el cambio, un tema con ritmo en mi menor.
-Uso: musica_humo.py eventos.json salida.wav   (eventos.json: dura, cambio, segunda, fin y rondas con T y notas)"""
+Uso: musica_humo.py eventos.json salida.wav   (eventos.json: dura, cambio, segunda, fin y rondas con T y notas)
+Con «cambio» negativo suena solo la segunda canción, para los cortos."""
 
 import json, sys, wave
 import numpy as np
@@ -67,10 +68,14 @@ def ruido(t, d, g, grave, agudo, cae, pan=0):
 DM, SIB, SOLM, LA, FA, DO = [38, 57, 62, 65, 69], [34, 58, 62, 65, 70], [43, 58, 62, 67, 70], [45, 57, 61, 64, 69], [41, 57, 60, 65, 69], [36, 55, 60, 64, 67]
 VUELTAS1 = [[DM, SIB, SOLM, LA], [DM, FA, SOLM, LA], [SIB, DO, DM, LA], [DM, SOLM, SIB, LA], [SOLM, DM, SIB, LA], [DM, FA, SIB, LA]]
 MELODIA1 = {1: [(0, 81, 2), (2, 79, 1), (3, 77, 3), (6, 79, 2), (8, 77, 1), (9, 76, 3)], 3: [(0, 77, 2), (2, 79, 1), (3, 82, 3), (6, 81, 2), (8, 77, 1), (9, 73, 3)], 5: [(0, 81, 1.5), (1.5, 84, 1.5), (3, 81, 3), (6, 82, 1.5), (7.5, 81, 1.5), (9, 76, 3)]}
+SOLO2 = CAMBIO < 0
 acordes = []  # (inicio, fin, acorde), para afinar los efectos con lo que suena
 t0 = c["rondas"][0]["T"] - 7.8
 compases = [(t0 - 6, SIB), (t0 - 3, LA)] + [(t0 + 12 * v + 3 * k, a) for v, V in enumerate(VUELTAS1) for k, a in enumerate(V)]
-cuerda(38, 0, 2.2, 0.05), cuerda(57, 0, 2.2, 0.03, -0.4), cuerda(62, 0, 2.2, 0.03, 0.4)
+if SOLO2:
+    compases, MELODIA1 = [], {}
+else:
+    cuerda(38, 0, 2.2, 0.05), cuerda(57, 0, 2.2, 0.03, -0.4), cuerda(62, 0, 2.2, 0.03, 0.4)
 for n, (t, a) in enumerate(compases):
     acordes.append((t, t + 3, a))
     cuerda(a[0], t, 3, 0.06)
@@ -152,7 +157,9 @@ for i in range(0, N, B):
 y = seco + efectos + 0.42 * rev[:N]
 t = np.arange(N) / sr
 # Las dos canciones, al mismo volumen.
-nivel = [np.sqrt((y[a:b] ** 2).mean()) for a, b in ((int(8 * sr), int(CAMBIO * sr)), (int(SEGUNDA * sr), int(FIN * sr)))]
+if SOLO2:
+    CAMBIO, SEGUNDA = -2, -1
+nivel = [np.sqrt((y[a:b] ** 2).mean()) for a, b in ((0 if SOLO2 else int(8 * sr), int((FIN if SOLO2 else CAMBIO) * sr)), (max(0, int(SEGUNDA * sr)), int(FIN * sr)))]
 paso = np.clip((t - CAMBIO) / (SEGUNDA - CAMBIO), 0, 1)
 y *= (1 / nivel[0] * (1 - paso) + 1 / nivel[1] * paso)[:, None].astype("f4")
 y *= (np.clip(t / 0.4, 0, 1) * np.clip((DUR - t) / 1.5, 0, 1))[:, None].astype("f4")
