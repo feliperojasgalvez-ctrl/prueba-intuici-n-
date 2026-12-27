@@ -141,4 +141,4 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 
 ### Reel que promociona el canal
 
-`node videos/promo_canal.js --clips clips.json --canal "@RefugioArcano6"` crea un Reel con un reto rápido, fragmentos de los videos y el nombre del canal. En `clips.json` va la lista de videos, el segundo en que empieza cada fragmento y su texto. Conviene elegir momentos que no muestren respuestas. Cada fragmento admite  (ancho:alto:x:y, en proporción 10:9) y .
+`node videos/promo_canal.js --clips clips.json --canal "@RefugioArcano6"` crea un Reel con un reto rápido, fragmentos de los videos y el nombre del canal. En `clips.json` va la lista de videos, el segundo en que empieza cada fragmento y su texto. Conviene elegir momentos que no muestren respuestas. Cada fragmento admite `recorte` (ancho:alto:x:y, en proporción 10:9) y `velocidad`.
