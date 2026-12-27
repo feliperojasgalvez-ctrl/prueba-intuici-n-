@@ -30,15 +30,18 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.InputType;
+import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
+import android.text.style.ForegroundColorSpan;
 import android.view.GestureDetector;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AbsListView;
@@ -55,12 +58,16 @@ import android.widget.Toast;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
-/** Pantalla de inicio: reloj, widgets y favoritas; al deslizar hacia arriba, todas las apps. */
+/** Pantalla de inicio: reloj, widgets, favoritas y carpetas; al deslizar hacia arriba, todas las apps. */
 public class InicioActivity extends Activity {
 
     private static final int MAX_FAVORITAS = 6;
@@ -91,11 +98,13 @@ public class InicioActivity extends Activity {
     private TextClock hora;
     private TextClock fecha;
     private Widgets widgets;
+    private Carpetas carpetas;
+    private AlertDialog carpetaAbierta;
     private TextView todas;
     private EditText buscador;
     private TextView vacio;
     private ListView lista;
-    private final Adaptador adaptador = new Adaptador();
+    private final Adaptador adaptador = new Adaptador(filtradas);
     private boolean cajonAbierto;
     private boolean listaArribaAlTocar;
     private boolean widgetDesplazable;
@@ -120,6 +129,7 @@ public class InicioActivity extends Activity {
     protected void onCreate(Bundle estado) {
         super.onCreate(estado);
         ajustes = getSharedPreferences("ajustes", MODE_PRIVATE);
+        carpetas = new Carpetas(ajustes);
         launcherApps = getSystemService(LauncherApps.class);
 
         raiz = new FrameLayout(this);
@@ -152,6 +162,7 @@ public class InicioActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        cerrarCarpeta();
         cerrarCajon(); // El botón o gesto de inicio vuelve siempre al reloj.
     }
 
@@ -172,6 +183,7 @@ public class InicioActivity extends Activity {
     protected void onStop() {
         super.onStop();
         widgets.dejarDeEscuchar();
+        cerrarCarpeta();
         cerrarCajon();
     }
 
@@ -301,7 +313,7 @@ public class InicioActivity extends Activity {
         lista.setAdapter(adaptador);
         lista.setOnItemClickListener((l, v, pos, id) -> abrirApp(filtradas.get(pos)));
         lista.setOnItemLongClickListener((l, v, pos, id) -> {
-            menuApp(filtradas.get(pos));
+            menuApp(filtradas.get(pos), null);
             return true;
         });
         c.addView(lista, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -414,17 +426,26 @@ public class InicioActivity extends Activity {
     private void pintarFavoritas() {
         favoritas.removeAllViews();
         for (String clave : clavesFavoritas()) {
-            App a = buscarApp(clave);
-            if (a == null) continue; // Desinstalada o en un perfil pausado.
+            if (!existe(clave)) continue; // Desinstalada o en un perfil pausado.
             TextView t = filaApp(26);
-            rellenar(t, a, 28);
+            if (Carpetas.es(clave)) {
+                rellenarCarpeta(t, clave);
+                t.setOnClickListener(v -> abrirCarpeta(clave));
+                t.setOnLongClickListener(v -> {
+                    menuCarpeta(clave);
+                    return true;
+                });
+            } else {
+                App a = buscarApp(clave);
+                rellenar(t, a, 28);
+                t.setOnClickListener(v -> abrirApp(a));
+                t.setOnLongClickListener(v -> {
+                    menuApp(a, null);
+                    return true;
+                });
+            }
             sombrear(t);
             t.setBackground(pulsacion());
-            t.setOnClickListener(v -> abrirApp(a));
-            t.setOnLongClickListener(v -> {
-                menuApp(a);
-                return true;
-            });
             favoritas.addView(t, ancho());
         }
         if (favoritas.getChildCount() == 0) {
@@ -435,40 +456,237 @@ public class InicioActivity extends Activity {
         }
     }
 
-    private void menuApp(App a) {
+    /** Una carpeta siempre cuenta; una app, solo si sigue instalada. */
+    private boolean existe(String clave) {
+        return Carpetas.es(clave) || buscarApp(clave) != null;
+    }
+
+    private void actualizarFavoritas(List<String> claves) {
+        guardarFavoritas(claves);
+        pintarFavoritas();
+    }
+
+    /** Si no queda sitio, avisa y devuelve false. */
+    private boolean cabeEnInicio(List<String> claves) {
+        claves.removeIf(c -> !existe(c)); // Limpia las ya desinstaladas.
+        if (claves.size() < MAX_FAVORITAS) return true;
+        avisar("Caben " + MAX_FAVORITAS + " apps o carpetas en inicio. Quita una primero.");
+        return false;
+    }
+
+    private void subir(String clave) {
+        List<String> claves = clavesFavoritas();
+        int pos = claves.indexOf(clave);
+        if (pos <= 0) return;
+        claves.remove(pos);
+        claves.add(pos - 1, clave);
+        actualizarFavoritas(claves);
+    }
+
+    // ---------- Carpetas ----------
+
+    /** Apps instaladas de la carpeta, en orden alfabético. */
+    private List<App> appsDe(String carpeta) {
+        Set<String> claves = carpetas.apps(carpeta);
+        List<App> r = new ArrayList<>();
+        for (App a : apps) if (claves.contains(a.clave)) r.add(a);
+        return r;
+    }
+
+    private void abrirCarpeta(String carpeta) {
+        List<App> contenido = appsDe(carpeta);
+        AlertDialog.Builder b = new AlertDialog.Builder(this)
+                .setTitle(carpetas.nombre(carpeta))
+                .setNeutralButton("Elegir apps", (d, n) -> editarCarpeta(carpeta));
+        if (contenido.isEmpty()) {
+            b.setMessage("La carpeta está vacía");
+        } else {
+            b.setAdapter(new Adaptador(contenido), (d, n) -> abrirApp(contenido.get(n)));
+        }
+        cerrarCarpeta();
+        carpetaAbierta = b.create();
+        carpetaAbierta.show();
+        if (!contenido.isEmpty()) {
+            carpetaAbierta.getListView().setOnItemLongClickListener((l, v, pos, id) -> {
+                cerrarCarpeta();
+                menuApp(contenido.get(pos), carpeta);
+                return true;
+            });
+        }
+    }
+
+    private void cerrarCarpeta() {
+        if (carpetaAbierta != null) carpetaAbierta.dismiss();
+        carpetaAbierta = null;
+    }
+
+    private void menuCarpeta(String carpeta) {
+        List<String> opciones = new ArrayList<>();
+        List<Runnable> acciones = new ArrayList<>();
+        opciones.add("Elegir apps");
+        acciones.add(() -> editarCarpeta(carpeta));
+        opciones.add("Cambiar nombre");
+        acciones.add(() -> pedirNombre("Cambiar nombre", carpetas.nombre(carpeta), nombre -> {
+            carpetas.renombrar(carpeta, nombre);
+            pintarFavoritas();
+        }));
+        if (clavesFavoritas().indexOf(carpeta) > 0) {
+            opciones.add("Subir");
+            acciones.add(() -> subir(carpeta));
+        }
+        opciones.add("Eliminar carpeta");
+        acciones.add(() -> new AlertDialog.Builder(this)
+                .setTitle("¿Eliminar «" + carpetas.nombre(carpeta) + "»?")
+                .setMessage("Sus apps no se desinstalan: siguen en Todas las apps.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Eliminar", (d, n) -> {
+                    List<String> claves = clavesFavoritas();
+                    claves.remove(carpeta);
+                    carpetas.borrar(carpeta);
+                    actualizarFavoritas(claves);
+                })
+                .show());
+        dialogo(carpetas.nombre(carpeta), opciones, acciones);
+    }
+
+    private void nuevaCarpeta() {
+        if (!cabeEnInicio(clavesFavoritas())) return;
+        pedirNombre("Nueva carpeta", "", nombre -> elegirApps(nombre, new LinkedHashSet<>(), elegidas -> {
+            if (elegidas.isEmpty()) {
+                avisar("Elige al menos una app para crear la carpeta");
+                return;
+            }
+            List<String> claves = clavesFavoritas();
+            claves.removeAll(elegidas); // Pasan de inicio a la carpeta.
+            if (!cabeEnInicio(claves)) return;
+            claves.add(carpetas.crear(nombre, elegidas));
+            actualizarFavoritas(claves);
+        }));
+    }
+
+    private void editarCarpeta(String carpeta) {
+        Set<String> antes = carpetas.apps(carpeta);
+        elegirApps(carpetas.nombre(carpeta), antes, elegidas -> {
+            carpetas.guardarApps(carpeta, elegidas);
+            List<String> claves = clavesFavoritas();
+            for (String c : elegidas) if (!antes.contains(c)) claves.remove(c);
+            actualizarFavoritas(claves);
+        });
+    }
+
+    /** Lleva la app a una carpeta existente o a una nueva, que ocupa su puesto en inicio. */
+    private void moverACarpeta(App a) {
+        List<String> opciones = new ArrayList<>();
+        List<Runnable> acciones = new ArrayList<>();
+        for (String clave : clavesFavoritas()) {
+            if (!Carpetas.es(clave) || carpetas.apps(clave).contains(a.clave)) continue;
+            opciones.add(carpetas.nombre(clave));
+            acciones.add(() -> {
+                Set<String> dentro = carpetas.apps(clave);
+                dentro.add(a.clave);
+                carpetas.guardarApps(clave, dentro);
+                List<String> claves = clavesFavoritas();
+                claves.remove(a.clave);
+                actualizarFavoritas(claves);
+                avisar(a.nombre + " está en " + carpetas.nombre(clave));
+            });
+        }
+        opciones.add("Nueva carpeta…");
+        acciones.add(() -> pedirNombre("Nueva carpeta", "", nombre -> {
+            List<String> claves = clavesFavoritas();
+            int pos = claves.indexOf(a.clave);
+            if (pos < 0 && !cabeEnInicio(claves)) return;
+            String carpeta = carpetas.crear(nombre, Collections.singleton(a.clave));
+            if (pos >= 0) claves.set(pos, carpeta);
+            else claves.add(carpeta);
+            actualizarFavoritas(claves);
+        }));
+        dialogo("Mover a carpeta", opciones, acciones);
+    }
+
+    private void pedirNombre(String titulo, String actual, Consumer<String> alAceptar) {
+        EditText campo = new EditText(this);
+        campo.setSingleLine(true);
+        campo.setHint("Nombre de la carpeta");
+        campo.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        campo.setText(actual);
+        campo.selectAll();
+        FrameLayout marco = new FrameLayout(this);
+        marco.setPadding(dp(20), dp(12), dp(20), 0);
+        marco.addView(campo);
+        AlertDialog d = new AlertDialog.Builder(this)
+                .setTitle(titulo)
+                .setView(marco)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Aceptar", (x, n) -> alAceptar.accept(campo.getText().toString()))
+                .create();
+        d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        campo.requestFocus();
+    }
+
+    private void elegirApps(String titulo, Set<String> marcadas, Consumer<Set<String>> alAceptar) {
+        List<App> todasApps = new ArrayList<>(apps); // La lista puede cambiar con el diálogo abierto.
+        String[] nombres = new String[todasApps.size()];
+        boolean[] estado = new boolean[nombres.length];
+        for (int i = 0; i < nombres.length; i++) {
+            nombres[i] = todasApps.get(i).nombre;
+            estado[i] = marcadas.contains(todasApps.get(i).clave);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(titulo.trim().isEmpty() ? "Carpeta" : titulo.trim())
+                .setMultiChoiceItems(nombres, estado, (d, n, si) -> estado[n] = si)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Listo", (d, n) -> {
+                    // Parte de las anteriores para no perder las de un perfil pausado.
+                    Set<String> r = new LinkedHashSet<>(marcadas);
+                    for (int i = 0; i < estado.length; i++) {
+                        if (estado[i]) r.add(todasApps.get(i).clave);
+                        else r.remove(todasApps.get(i).clave);
+                    }
+                    alAceptar.accept(r);
+                })
+                .show();
+    }
+
+    // ---------- Menú de una app ----------
+
+    /** @param carpeta la carpeta desde la que se abrió el menú, o null */
+    private void menuApp(App a, String carpeta) {
         List<String> claves = clavesFavoritas();
         int pos = claves.indexOf(a.clave);
         List<String> opciones = new ArrayList<>();
         List<Runnable> acciones = new ArrayList<>();
+        if (carpeta != null) {
+            opciones.add("Quitar de la carpeta");
+            acciones.add(() -> {
+                Set<String> dentro = carpetas.apps(carpeta);
+                dentro.remove(a.clave);
+                carpetas.guardarApps(carpeta, dentro);
+            });
+        }
         if (pos >= 0) {
-            if (pos > 0) {
+            if (pos > 0 && carpeta == null) {
                 opciones.add("Subir");
-                acciones.add(() -> {
-                    claves.remove(pos);
-                    claves.add(pos - 1, a.clave);
-                    guardarFavoritas(claves);
-                    pintarFavoritas();
-                });
+                acciones.add(() -> subir(a.clave));
             }
             opciones.add("Quitar de inicio");
             acciones.add(() -> {
                 claves.remove(a.clave);
-                guardarFavoritas(claves);
-                pintarFavoritas();
+                actualizarFavoritas(claves);
             });
         } else {
             opciones.add("Añadir a inicio");
             acciones.add(() -> {
-                claves.removeIf(c -> buscarApp(c) == null); // Limpia las ya desinstaladas.
-                if (claves.size() >= MAX_FAVORITAS) {
-                    avisar("Caben " + MAX_FAVORITAS + " apps en inicio. Quita una primero.");
-                    return;
-                }
+                if (!cabeEnInicio(claves)) return;
                 claves.add(a.clave);
-                guardarFavoritas(claves);
-                pintarFavoritas();
+                actualizarFavoritas(claves);
                 avisar(a.nombre + " está en inicio");
             });
+        }
+        if (carpeta == null) {
+            opciones.add("Mover a carpeta");
+            acciones.add(() -> moverACarpeta(a));
         }
         opciones.add("Información de la app");
         acciones.add(() -> {
@@ -493,6 +711,8 @@ public class InicioActivity extends Activity {
         List<Runnable> acciones = new ArrayList<>();
         opciones.add("Añadir widget");
         acciones.add(() -> widgets.elegir(fondo));
+        opciones.add("Nueva carpeta");
+        acciones.add(this::nuevaCarpeta);
         opciones.add("Estilo del fondo");
         acciones.add(this::elegirFondo);
         opciones.add("Cambiar la imagen de fondo");
@@ -670,12 +890,14 @@ public class InicioActivity extends Activity {
     // ---------- Piezas visuales ----------
 
     private final class Adaptador extends BaseAdapter {
-        @Override public int getCount() { return filtradas.size(); }
-        @Override public Object getItem(int n) { return filtradas.get(n); }
+        private final List<App> contenido;
+        Adaptador(List<App> contenido) { this.contenido = contenido; }
+        @Override public int getCount() { return contenido.size(); }
+        @Override public Object getItem(int n) { return contenido.get(n); }
         @Override public long getItemId(int n) { return n; }
         @Override public View getView(int n, View v, ViewGroup padre) {
             TextView t = v instanceof TextView ? (TextView) v : filaApp(20);
-            rellenar(t, filtradas.get(n), 24);
+            rellenar(t, contenido.get(n), 24);
             return t;
         }
     }
@@ -702,6 +924,20 @@ public class InicioActivity extends Activity {
                 d.setColorFilter(gris);
                 d.setBounds(0, 0, dp(tamIcono), dp(tamIcono));
             }
+        }
+        t.setCompoundDrawablesRelative(d, null, null, null);
+    }
+
+    /** La flecha la distingue de una app aunque los íconos estén ocultos. */
+    private void rellenarCarpeta(TextView t, String carpeta) {
+        SpannableString s = new SpannableString(carpetas.nombre(carpeta) + "  ›");
+        s.setSpan(new ForegroundColorSpan(tenue()), s.length() - 1, s.length(), 0);
+        t.setText(s);
+        t.setContentDescription("Carpeta " + carpetas.nombre(carpeta));
+        Drawable d = null;
+        if (ajustes.getBoolean("iconos", false)) {
+            d = getDrawable(R.drawable.ic_carpeta);
+            d.setBounds(0, 0, dp(28), dp(28));
         }
         t.setCompoundDrawablesRelative(d, null, null, null);
     }

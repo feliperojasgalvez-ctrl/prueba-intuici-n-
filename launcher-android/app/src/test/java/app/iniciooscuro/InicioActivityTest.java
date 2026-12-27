@@ -3,6 +3,7 @@ package app.iniciooscuro;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -147,7 +148,107 @@ public class InicioActivityTest {
         assertEquals(0x80000000, colorRaiz());
     }
 
+    @Test
+    public void crearCarpetaMueveLasAppsYSeAbre() throws Exception {
+        elegirEnAjustes("Nueva carpeta");
+        escribirNombre("Fotos");
+        ListView l = dialogoActual().getListView();
+        shadowOf(l).performItemClick(2); // Cámara, que estaba en inicio.
+        shadowOf(l).performItemClick(4); // Galería.
+        aceptar();
+        assertNull(conTexto("Cámara"));
+        assertNotNull(conTexto("Fotos  ›"));
+        captura("carpeta-inicio");
+
+        conTexto("Fotos  ›").performClick();
+        esperar();
+        ListView dentro = dialogoActual().getListView();
+        assertEquals(2, dentro.getAdapter().getCount());
+        assertEquals("Cámara", ((App) dentro.getAdapter().getItem(0)).nombre);
+        assertEquals("Galería", ((App) dentro.getAdapter().getItem(1)).nombre);
+    }
+
+    @Test
+    public void moverAUnaCarpetaNuevaConservaElPuesto() {
+        conTexto("Chrome").performLongClick();
+        elegir("Mover a carpeta");
+        elegir("Nueva carpeta…");
+        escribirNombre("Web");
+        String[] claves = ajustes().getString("favoritas", "").split("\n");
+        assertEquals(4, claves.length);
+        assertTrue(Carpetas.es(claves[1]));
+        assertNull(conTexto("Chrome"));
+
+        conTexto("Mensajes").performLongClick();
+        elegir("Mover a carpeta");
+        elegir("Web");
+        assertNull(conTexto("Mensajes"));
+        assertEquals(2, new Carpetas(ajustes()).apps(claves[1]).size());
+    }
+
+    @Test
+    public void renombrarQuitarAppYEliminarCarpeta() {
+        conTexto("Chrome").performLongClick();
+        elegir("Mover a carpeta");
+        elegir("Nueva carpeta…");
+        escribirNombre("Web");
+        conTexto("Web  ›").performLongClick();
+        elegir("Cambiar nombre");
+        escribirNombre("  ");
+        assertNotNull("Sin nombre se llama Carpeta", conTexto("Carpeta  ›"));
+
+        conTexto("Carpeta  ›").performClick();
+        esperar();
+        ListView l = dialogoActual().getListView();
+        l.getOnItemLongClickListener().onItemLongClick(l, null, 0, 0);
+        elegir("Quitar de la carpeta");
+        conTexto("Carpeta  ›").performClick();
+        esperar();
+        assertEquals("La carpeta está vacía", shadowOf(dialogoActual()).getMessage());
+        dialogoActual().dismiss();
+
+        conTexto("Carpeta  ›").performLongClick();
+        elegir("Eliminar carpeta");
+        aceptar();
+        assertNull(conTexto("Carpeta  ›"));
+        assertEquals(3, ajustes().getString("favoritas", "").split("\n").length);
+    }
+
+    @Test
+    public void conInicioLlenoNoSeCreaCarpeta() {
+        for (String n : new String[] {"Mapas", "Notas"}) {
+            deslizar(1500, 700);
+            ListView l = uno(ListView.class);
+            int pos = java.util.Arrays.asList(NOMBRES).indexOf(n);
+            l.getOnItemLongClickListener().onItemLongClick(l, null, pos, pos);
+            elegir("Añadir a inicio");
+            actividad.onBackPressed();
+            esperar();
+        }
+        AlertDialog antes = dialogoActual();
+        elegirEnAjustes("Nueva carpeta");
+        assertFalse("No debe pedir el nombre", dialogoActual().isShowing());
+        assertTrue(antes != dialogoActual());
+        assertEquals(6, ajustes().getString("favoritas", "").split("\n").length);
+    }
+
     // ---------- Ayudas ----------
+
+    private static AlertDialog dialogoActual() {
+        return ShadowAlertDialog.getLatestAlertDialog();
+    }
+
+    private void aceptar() {
+        dialogoActual().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        esperar();
+    }
+
+    private void escribirNombre(String nombre) {
+        List<View> r = new ArrayList<>();
+        recorrer(dialogoActual().getWindow().getDecorView(), r);
+        for (View v : r) if (v instanceof EditText) ((EditText) v).setText(nombre);
+        aceptar();
+    }
 
     private SharedPreferences ajustes() {
         return actividad.getSharedPreferences("ajustes", 0);
@@ -160,9 +261,12 @@ public class InicioActivityTest {
 
     private void elegirEnAjustes(String opcion) {
         ((View) conTexto("Todas las apps").getParent()).performLongClick();
+        elegir(opcion);
+    }
+
+    private void elegir(String opcion) {
         esperar();
-        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
-        ListView l = d.getListView();
+        ListView l = dialogoActual().getListView();
         for (int i = 0; i < l.getAdapter().getCount(); i++) {
             if (opcion.equals(l.getAdapter().getItem(i))) {
                 shadowOf(l).performItemClick(i);
@@ -220,7 +324,7 @@ public class InicioActivityTest {
         List<View> r = new ArrayList<>();
         recorrer(raiz(), r);
         for (View v : r) {
-            if (v instanceof TextView && v.isShown() && s.contentEquals(((TextView) v).getText())) {
+            if (v instanceof TextView && v.isShown() && s.equals(((TextView) v).getText().toString())) {
                 return (TextView) v;
             }
         }
