@@ -136,7 +136,7 @@ for r in c["rondas"]:
         caja_musica(sorted(m + 12 for m in ac(t)[1:])[j % 4] + 12 * (j // 4), t, 0.045, -0.4 + 0.2 * j, 0.8, efectos)
     for j in range(5 - r.get("cuenta", 5), 5):
         x = eje(0.12)
-        pon(np.sin(2 * np.pi * hz(81 if j < 4 else 86) * x) * np.exp(-42 * x) * np.clip(x / 0.002, 0, 1), r["T"] - 5 + j, 0.09, 0, 0.3, efectos)
+        pon(np.sin(2 * np.pi * hz(81 if j < 4 else 86) * x) * np.exp(-42 * x) * np.clip(x / 0.002, 0, 1), r["T"] - (5 - j) * r.get("paso", 1), 0.09, 0, 0.3, efectos)
     n = int(1.1 * sr)
     f = np.maximum(np.fft.rfftfreq(n, 1 / sr), 1)
     z = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * np.exp(-(np.log2(f / 1500) ** 2)), n)
