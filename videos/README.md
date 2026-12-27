@@ -138,3 +138,7 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 `node videos/banner.js banner.png` crea el banner de YouTube (2560 × 1440) y comprueba que el texto quede dentro de la zona segura.
 
 `node videos/banner_luna.js banner.png` crea otra versión, con la Luna y seis arcanos sobre un cielo morado y azul oscuro.
+
+### Reel que promociona el canal
+
+`node videos/promo_canal.js --clips clips.json --canal "@RefugioArcano-m6c"` crea un Reel con un reto rápido, fragmentos de los videos y el nombre del canal. En `clips.json` va la lista de videos, el segundo en que empieza cada fragmento y su texto. Conviene elegir momentos que no muestren respuestas.
