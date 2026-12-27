@@ -120,7 +120,7 @@ const partes = [
   linea('ERA LA CARTA', TT + .45, C0 - .25, 366, ANTE), linea(['Uno', 'Dos', 'Tres'][R], TT + .55, C0 - .25, 418, TIT), linea('¿La encontraste?', TT + .9, C0 - .25, 1262, SUB),
   linea('EN YOUTUBE', C0 + .05, FIN - .25, 366, ANTE), linea('Hay mucho más', C0 + .15, FIN - .25, 412, TIT),
   ...${JSON.stringify(CLIPS.map((c) => c.texto))}.map((s, i) => linea(s, C0 + .1 + i * CADA, C0 + (i + 1) * CADA - .22, 1402, 'font:400 54px/1.35 Fr;color:#fff')),
-  linea('Refugio Arcano', FIN + .55, 999, 1026, 'font:400 118px/1.2 Fr;color:#f4deaa'), linea('INTUICIÓN  ·  TAROT  ·  CALMA', FIN + 1, 999, 1214, ANTE + ';white-space:pre'), linea('Búscanos en YouTube', FIN + 1.3, 999, 1288, 'font:500 38px/1.4 Qu;color:#fffc')];
+  linea('Refugio Arcano', FIN + .55, 999, 1026, 'font:400 118px/1.2 Fr;color:#f4deaa'), linea('INTUICIÓN  ·  TAROT  ·  CALMA', FIN + 1, 999, 1214, ANTE + ';white-space:pre'), linea('Búscame en YouTube', FIN + 1.3, 999, 1288, 'font:500 38px/1.4 Qu;color:#fffc')];
 const reloj = crear('reloj'), filete = crear('filete');
 const clips = Array.from({ length: NC }, () => { const d = crear('clip'), c = document.createElement('canvas'); c.width = 900; c.height = 810; d.append(c); return [d, c, c.getContext('2d')]; });
 const borde = crear('borde'), pasos = crear('pasos', '<i><b></b></i>'.repeat(NC)), barras = [...pasos.querySelectorAll('b')];
