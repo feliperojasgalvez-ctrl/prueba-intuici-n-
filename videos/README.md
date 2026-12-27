@@ -146,3 +146,5 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 ### Logo, foto de perfil y banner
 
 `node videos/marca.js carpeta` crea la foto de perfil (solo el emblema) y el banner de YouTube con el logo. El emblema está en `logo.js`, el rótulo en `logo-nombre.png` y las cartas con la marca en `naipes.js`.
+
+Los videos nuevos llevan el logo: `logo.js` exporta `cssLogo`, `emblemaSvg`, `logoCompleto` y `logoHorizontal`.

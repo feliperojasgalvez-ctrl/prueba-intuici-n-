@@ -10,6 +10,7 @@ const fs = require('fs'),
 const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
 const { css: cssEscena, escena } = require('./humo_escena');
+const { cssLogo, emblemaSvg, logoCompleto } = require('./logo');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -53,6 +54,7 @@ const PARTE1 = 8,
   PAUSA = PARTE1 + 6 * 12,
   PARTE2 = PAUSA + 5,
   FIN = PARTE2 + 6 * 13,
+  CIERRE = FIN + 11,
   DURA = 180;
 const tiempos = RONDAS.map((_, i) =>
   i < 6
@@ -60,7 +62,10 @@ const tiempos = RONDAS.map((_, i) =>
     : { a: PARTE2 + (i - 6) * 13, largo: 13, revela: 8.6 },
 );
 
-const css = `${cssEscena}
+const css = `${cssEscena}${cssLogo}
+.logo-c{left:1085px;top:128px;width:740px;height:716px}
+.suscribe{position:absolute;left:1060px;width:790px;top:880px;text-align:center;font:600 46px/1.3 Qu;text-shadow:0 2px 10px #000}
+.marca svg{width:58px!important;height:58px!important}
 body{width:1920px;height:1080px}
 #tapiz{width:1920px;height:1080px}
 #humo{left:60px;width:1080px;height:1080px}
@@ -82,7 +87,8 @@ body{width:1920px;height:1080px}
 const js = `
 const CUADRO = { AN: 1920, AL: 1080, CX: 600, CY: 500, W: 720, H: 720 };
 const BOLAS = [[540, 500, 215]], MESA = 870, RONDAS = ${JSON.stringify(RONDAS)}, RES = ${JSON.stringify(res)}, TI = ${JSON.stringify(tiempos)};
-const PAUSA = ${PAUSA}, PARTE1 = ${PARTE1}, PARTE2 = ${PARTE2};
+const PAUSA = ${PAUSA}, PARTE1 = ${PARTE1}, PARTE2 = ${PARTE2}, CIERRE = ${CIERRE};
+
 ${escena}
 const COLOR = { Violeta: '#9a62ff', Azul: '#3a80ff', Verde: '#3cc46c', Rojo: '#ee3b34', Rosa: '#ff66b3', Turquesa: '#2ccfcf', Naranja: '#ff8420', Amarillo: '#ffd21f' };
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
@@ -92,12 +98,13 @@ const ops = RONDAS.map(o => o.map((n, j) => crear('op', '<i style="' + bola(n) +
 const seg = crear('seg'), ronda = crear('ronda'), nota = crear('nota');
 const puntos = crear('puntos', RONDAS.map(() => '<i></i>').join('')), pts = [...puntos.children];
 const era = n => 'Era ' + n.toLowerCase();
-const partes = [titulo('¿De qué color será el humo?', 0, PARTE1 - .4), titulo('Parte 2:<br>el humo duda', PAUSA + .1, PARTE2 - .3), titulo('¿Cuántas acertaste?', FIN + .1, 999),
+const partes = [titulo('¿De qué color será el humo?', 0, PARTE1 - .4), titulo('Parte 2:<br>el humo duda', PAUSA + .1, PARTE2 - .3), titulo('¿Cuántas acertaste?', FIN + .1, CIERRE - .3),
   ...TI.flatMap((r, i) => [titulo('¿Qué color sientes?', r.a + .1, r.a + r.revela), titulo(era(RONDAS[i][RES[i]]), r.a + r.revela + 1.1, r.a + r.largo - .35)])];
 const texto = (h, a, b, y = 400) => { const d = crear('texto', h, 'top:' + y + 'px'); return t => { const k = suave((t - a) / .6); d.style.opacity = visible(t, a, b); d.style.transform = 'translateY(' + (1 - k) * 26 + 'px)'; }; };
 partes.push(texto('12 rondas y 5 segundos para elegir.', 1.2, PARTE1 - .4), texto('Quédate con el primer color que sientas.', 2.6, PARTE1 - .4, 540), texto('Cuenta tus aciertos.', 4.2, PARTE1 - .4, 690),
   texto('Ahora verás destellos de todos los colores.', PAUSA + .5, PARTE2 - .3), texto('No te dejes llevar: no son pistas.', PAUSA + 1.7, PARTE2 - .3, 560));
 const filas = [['0 a 1', 'El humo te confundió'], ['2 a 5', 'Lo más habitual al azar'], ['6', '¡Qué buena racha!'], ['7 o más', 'Muy poco frecuente']].map(([a, b], i) => crear('fila', '<b>' + a + '</b><span>' + b + '</span>', 'top:' + (385 + i * 128) + 'px'));
+const logo = crear('logo-c', ${JSON.stringify(logoCompleto(740, '#1c0f16'))}), suscribe = crear('suscribe', 'Suscríbete para más retos');
 filas.forEach(f => { f.firstChild.style.fontSize = '46px'; });
 window.at = t => {
   partes.forEach(p => p(t));
@@ -125,8 +132,10 @@ window.at = t => {
   seg.textContent = activo ? Math.ceil(q) : ''; seg.style.opacity = activo ? Math.min(1, k * 6, (1 - k) * 4) : 0; seg.style.transform = 'scale(' + (1.12 - .12 * suave(k / .3)) + ')';
   ronda.textContent = r ? 'Ronda ' + (i + 1) + ' de 12' : ''; ronda.style.opacity = r ? visible(a, .1, r.largo - .35) : 0;
   nota.textContent = r ? (q > 0 ? (i > 5 ? 'Los destellos no son pistas' : 'Elige antes de que cambie el humo') : '¿Acertaste? Suma un punto') : t >= FIN ? 'Al azar salen 3 o 4. ¿Cuántas llevas tú?' : '';
-  nota.style.opacity = r ? (q > 0 ? visible(a, 1.2, r.revela - .3) : visible(a, r.revela + 1.5, r.largo - .35)) : t >= FIN ? visible(t, FIN + 3.4, 999) : 0;
-  puntos.style.opacity = visible(t, PARTE1 - .2, 999);
+  nota.style.opacity = r ? (q > 0 ? visible(a, 1.2, r.revela - .3) : visible(a, r.revela + 1.5, r.largo - .35)) : t >= FIN ? visible(t, FIN + 3.4, CIERRE - .3) : 0;
+  puntos.style.opacity = visible(t, PARTE1 - .2, CIERRE - .3);
+  const lg = suave((t - CIERRE) / 1); logo.style.opacity = lg; logo.style.transform = 'scale(' + (.94 + .06 * lg) + ')'; suscribe.style.opacity = suave((t - CIERRE - .9) / .6);
+  document.querySelectorAll('.marca').forEach(e => { e.style.opacity = .85 * (1 - lg); });
   pts.forEach((p, j) => { const x = lim((t - TI[j].a - TI[j].revela - 1.3) / .4); p.style.background = x > 0 ? COLOR[RONDAS[j][RES[j]]] : ''; p.style.transform = 'scale(' + (1 + .35 * Math.sin(Math.PI * x)) + ')'; p.style.borderColor = j == i ? '#ffe9c4' : ''; });
   ops.forEach((f, n) => f.forEach((e, j) => {
     const b = t - TI[n].a, on = b > 0 && b < TI[n].largo; e.style.visibility = on ? '' : 'hidden'; if (!on) return;
@@ -135,11 +144,11 @@ window.at = t => {
     e.style.transform = 'translateX(' + (1 - x) * 60 + 'px) scale(' + (ok ? 1 + .05 * s : 1) + ')';
     e.style.boxShadow = ok && s ? '0 0 0 ' + 6 * s + 'px #ffc274,0 0 44px rgba(255,170,90,' + .55 * s + ')' : 'none';
   }));
-  filas.forEach((f, j) => { const x = suave((t - FIN - 1 - j * .5) / .5); f.style.opacity = x; f.style.transform = 'translateX(' + (1 - x) * 60 + 'px)'; });
+  filas.forEach((f, j) => { const x = suave((t - FIN - 1 - j * .5) / .5); f.style.opacity = x * (1 - lim((t - CIERRE + .3) / .3)); f.style.transform = 'translateX(' + (1 - x) * 60 + 'px)'; });
 };`;
 const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}${css}</style><body><script>{${dibujos}
 {const T=0,FIN=${FIN},MARCA=${JSON.stringify(MARCA).replace(/</g, '\\u003c')};${comun}${js}
-document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</script>`;
+document.querySelectorAll('.marca').forEach(e => { e.querySelector('svg').outerHTML = ${JSON.stringify(emblemaSvg(58, '#1c0f16'))}; document.body.append(e); });}}</script>`;
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'humo-')),
@@ -156,7 +165,7 @@ document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</sc
       p.on('pageerror', (x) => console.error(x.message));
       await p.goto(pathToFileURL(html).href);
       let n = 0;
-      for (const t of [6, 14, 19, 45, 57.5, 83, 91.5, 92.7, 97, 142.5, 148.5, 174]) {
+      for (const t of [6, 14, 19, 45, 57.5, 83, 91.5, 92.7, 97, 142.5, 148.5, 172, 175, 179]) {
         await p.evaluate(async (t) => {
           window.at(t);
           await Promise.all([...document.fonts].map((f) => f.load()));

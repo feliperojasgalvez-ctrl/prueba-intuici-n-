@@ -9,6 +9,7 @@ const fs = require('fs'),
 const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
 const { css: cssEscena, escena } = require('./humo_escena');
+const { cssLogo, emblemaSvg, logoHorizontal } = require('./logo');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -23,7 +24,9 @@ const T = 7.4,
   FIN = 16.3,
   DURA = 23;
 
-const css = `${cssEscena}
+const css = `${cssEscena}${cssLogo}
+.logo-h{left:256px;top:1318px;width:567px;height:135px}
+.marca svg{width:58px!important;height:58px!important}
 .op{position:absolute;top:1345px;width:206px;height:196px;border-radius:26px;background:#1c0f14e6;border:2px solid #d9a4704d;text-align:center;font:700 36px/1 Qu;padding-top:16px}
 .op i{display:block;width:112px;height:112px;margin:0 auto 14px;border-radius:50%}
 .seg{position:absolute;left:425px;top:660px;width:230px;height:230px;text-align:center;font:600 150px/214px Fr;color:#3a1210;text-shadow:0 0 26px #ffe9c4,0 0 60px #ffe9c4}
@@ -42,7 +45,8 @@ const seg = crear('seg');
 const partes = [titulo('¿De qué color<br>será el humo?', 0, T0), titulo('Era ' + OPC[R].toLowerCase(), T0 + 1.1, DUDA - .3), titulo('Esa era la fácil', DUDA, FIN - .3), titulo('12 rondas.<br>¿Cuántas acertarás?', FIN, 999),
   pie([['Elige antes de que cambie', 1.2, T0 - .3], ['¿Acertaste?', T0 + 1.5, DUDA - .4]])];
 const linea = (h, a, b, y, f) => { const d = crear('linea', h, 'top:' + y + 'px;font:' + f); return t => { const k = suave((t - a) / .5); d.style.opacity = visible(t, a, b); d.style.transform = 'translateY(' + (1 - k) * 30 + 'px)'; }; };
-partes.push(linea('Después, el humo<br>intentará confundirte', DUDA + .5, FIN - .3, 1370, '600 58px/1.3 Qu'), linea('Refugio Arcano', FIN + .5, 999, 1350, '600 66px/1.1 Fr;color:#ffd37a;letter-spacing:.04em'));
+partes.push(linea('Después, el humo<br>intentará confundirte', DUDA + .5, FIN - .3, 1370, '600 58px/1.3 Qu'));
+const logo = crear('logo-h', ${JSON.stringify(logoHorizontal(135, '#1c0f16'))});
 const boton = crear('boton', 'Video completo en YouTube');
 const FALSOS = ['Rojo', 'Turquesa', 'Violeta', 'Naranja', 'Verde'], CICLO = ['Violeta', 'Azul', 'Turquesa', 'Verde', 'Amarillo', 'Naranja', 'Rojo', 'Rosa'];
 window.at = t => {
@@ -59,11 +63,12 @@ window.at = t => {
   ops.forEach((e, i) => { const x = suave((t - .5 - i * .18) / .45), s = lim((t - T0 - 1.2) / .4), ok = i == R;
     e.style.opacity = x * (1 - lim((t - DUDA + .4) / .3)) * (ok ? 1 : 1 - .62 * s); e.style.visibility = t < DUDA ? '' : 'hidden';
     e.style.transform = 'translateY(' + (1 - x) * 50 + 'px) scale(' + (ok ? 1 + .07 * s : 1) + ')'; e.style.boxShadow = ok && s ? '0 0 0 ' + 6 * s + 'px #ffc274,0 0 50px rgba(255,170,90,' + .6 * s + ')' : 'none'; });
+  const lg = suave((t - FIN - .5) / .7); logo.style.opacity = lg; logo.style.transform = 'translateY(' + (1 - lg) * 26 + 'px)';
   const b = suave((t - FIN - 1.1) / .5); boton.style.opacity = b; boton.style.transform = 'scale(' + (.85 + .15 * b + .02 * Math.sin((t - FIN) * 4) * b) + ')';
 };`;
 const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${estilos(pathToFileURL(RAIZ).href)}${css}</style><body><script>{${dibujos}
 {const T=0,FIN=${FIN},R=${R},MARCA=${JSON.stringify(MARCA).replace(/</g, '\\u003c')};${comun}${js}
-document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</script>`;
+document.querySelectorAll('.marca').forEach(e => { e.querySelector('svg').outerHTML = ${JSON.stringify(emblemaSvg(58, '#1c0f16'))}; document.body.append(e); });}}</script>`;
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'humo-')),
