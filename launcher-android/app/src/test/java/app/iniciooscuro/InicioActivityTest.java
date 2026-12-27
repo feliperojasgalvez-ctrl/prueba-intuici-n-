@@ -151,6 +151,7 @@ public class InicioActivityTest {
     @Test
     public void crearCarpetaMueveLasAppsYSeAbre() throws Exception {
         elegirEnAjustes("Nueva carpeta");
+        elegir("En inicio");
         escribirNombre("Fotos");
         ListView l = dialogoActual().getListView();
         shadowOf(l).performItemClick(2); // Cámara, que estaba en inicio.
@@ -225,14 +226,98 @@ public class InicioActivityTest {
             actividad.onBackPressed();
             esperar();
         }
-        AlertDialog antes = dialogoActual();
         elegirEnAjustes("Nueva carpeta");
+        elegir("En inicio");
         assertFalse("No debe pedir el nombre", dialogoActual().isShowing());
-        assertTrue(antes != dialogoActual());
         assertEquals(6, ajustes().getString("favoritas", "").split("\n").length);
     }
 
+    @Test
+    public void carpetaEnTodasLasApps() throws Exception {
+        deslizar(1500, 700);
+        ListView l = uno(ListView.class);
+        pulsarLargo(l, "Cámara");
+        elegir("Mover a carpeta");
+        elegir("Nueva carpeta…");
+        escribirNombre("Fotos");
+        pulsarLargo(l, "Galería");
+        elegir("Mover a carpeta");
+        elegir("Fotos");
+        esperar();
+
+        // Arriba la carpeta; sus apps ya no están sueltas, pero la de inicio no se toca.
+        assertEquals(NOMBRES.length - 2 + 1, l.getAdapter().getCount());
+        String carpeta = (String) l.getAdapter().getItem(0);
+        assertEquals("Fotos", new Carpetas(ajustes()).nombre(carpeta));
+        assertEquals(4, ajustes().getString("favoritas", "").split("\n").length);
+        captura("carpeta-lista");
+
+        // El buscador encuentra las apps guardadas y también la carpeta.
+        uno(EditText.class).setText("galeria");
+        assertEquals("Galería", ((App) l.getAdapter().getItem(0)).nombre);
+        uno(EditText.class).setText("fotos");
+        assertEquals(carpeta, l.getAdapter().getItem(0));
+        uno(EditText.class).setText("");
+
+        shadowOf(l).performItemClick(0);
+        esperar();
+        ListView dentro = dialogoActual().getListView();
+        assertEquals(2, dentro.getAdapter().getCount());
+        dentro.getOnItemLongClickListener().onItemLongClick(dentro, null, 1, 1);
+        elegir("Quitar de la carpeta");
+        esperar();
+        assertEquals("Galería vuelve a la lista", NOMBRES.length, l.getAdapter().getCount());
+    }
+
+    @Test
+    public void laMismaCarpetaEnLosDosSitios() {
+        elegirEnAjustes("Nueva carpeta");
+        elegir("En Todas las apps");
+        escribirNombre("Fotos");
+        shadowOf(dialogoActual().getListView()).performItemClick(4); // Galería.
+        aceptar();
+        ListView l = uno(ListView.class);
+        String carpeta = (String) l.getAdapter().getItem(0);
+        assertNull(conTexto("Fotos  ›"));
+
+        menuPrimera(l);
+        elegir("Mostrar también en inicio");
+        esperar();
+        assertNotNull(conTexto("Fotos  ›"));
+
+        conTexto("Fotos  ›").performLongClick();
+        elegir("Quitar de Todas las apps");
+        esperar();
+        assertEquals(NOMBRES.length, l.getAdapter().getCount());
+        assertNotNull(conTexto("Fotos  ›"));
+
+        conTexto("Fotos  ›").performLongClick();
+        elegir("Mostrar también en Todas las apps");
+        esperar();
+        menuPrimera(l);
+        elegir("Eliminar carpeta");
+        aceptar();
+        assertNull(conTexto("Fotos  ›"));
+        assertEquals(NOMBRES.length, l.getAdapter().getCount());
+        assertTrue(new Carpetas(ajustes()).apps(carpeta).isEmpty());
+    }
+
     // ---------- Ayudas ----------
+
+    private static void menuPrimera(ListView l) {
+        l.getOnItemLongClickListener().onItemLongClick(l, null, 0, 0);
+    }
+
+    private static void pulsarLargo(ListView l, String app) {
+        for (int i = 0; i < l.getAdapter().getCount(); i++) {
+            Object e = l.getAdapter().getItem(i);
+            if (e instanceof App && ((App) e).nombre.equals(app)) {
+                l.getOnItemLongClickListener().onItemLongClick(l, null, i, i);
+                return;
+            }
+        }
+        throw new AssertionError("No está " + app);
+    }
 
     private static AlertDialog dialogoActual() {
         return ShadowAlertDialog.getLatestAlertDialog();

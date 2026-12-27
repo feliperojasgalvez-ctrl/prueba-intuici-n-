@@ -8,7 +8,10 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Guarda las carpetas. En la lista de favoritas, cada una ocupa un puesto con su clave. */
+/**
+ * Guarda las carpetas. Una carpeta puede estar en inicio (ocupa un puesto de las favoritas
+ * con su clave), en Todas las apps, o en los dos sitios.
+ */
 final class Carpetas {
     /** Las claves de apps empiezan por un número, así que no se confunden. */
     private static final String PREFIJO = "carpeta:";
@@ -50,7 +53,21 @@ final class Carpetas {
         ajustes.edit().putString(clave + ":apps", TextUtils.join("\n", apps)).apply();
     }
 
+    /** Carpetas que se muestran en Todas las apps. */
+    Set<String> enLista() {
+        String s = ajustes.getString("carpetasLista", "");
+        return s.isEmpty() ? new LinkedHashSet<>() : new LinkedHashSet<>(Arrays.asList(s.split("\n")));
+    }
+
+    void ponerEnLista(String clave, boolean si) {
+        Set<String> r = enLista();
+        if (si) r.add(clave);
+        else r.remove(clave);
+        ajustes.edit().putString("carpetasLista", TextUtils.join("\n", r)).apply();
+    }
+
     void borrar(String clave) {
+        ponerEnLista(clave, false);
         ajustes.edit().remove(clave + ":nombre").remove(clave + ":apps").apply();
     }
 }
