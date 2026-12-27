@@ -136,3 +136,5 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 ### Banner del canal
 
 `node videos/banner.js banner.png` crea el banner de YouTube (2560 × 1440) y comprueba que el texto quede dentro de la zona segura.
+
+`node videos/banner_luna.js banner.png` crea otra versión, con la Luna y seis arcanos sobre un cielo morado y azul oscuro.
