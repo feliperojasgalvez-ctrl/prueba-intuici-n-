@@ -9,11 +9,19 @@ import static org.mockito.Mockito.when;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.ComponentName;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Shader;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
@@ -32,6 +40,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowLauncherApps;
 
 import java.io.File;
@@ -111,7 +120,58 @@ public class InicioActivityTest {
         assertFalse(actividad.isFinishing());
     }
 
+    @Test
+    public void elFondoCambiaEntreNegroYElDelTelefono() throws Exception {
+        assertEquals(Color.BLACK, colorRaiz());
+        elegirEnAjustes("Estilo del fondo");
+        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+        shadowOf(d.getListView()).performItemClick(2);
+        esperar();
+        assertEquals(Color.TRANSPARENT, colorRaiz());
+        captura("fondo-original");
+        ajustes().edit().putInt("fondo", 1).commit();
+        actividad = Robolectric.buildActivity(InicioActivity.class).setup().get();
+        esperar();
+        assertEquals(0x80000000, colorRaiz());
+        captura("fondo-oscurecido");
+        deslizar(1500, 700);
+        captura("fondo-lista");
+    }
+
+    @Test
+    public void cambiarImagenAbreElSelectorYDejaVerElFondo() {
+        elegirEnAjustes("Cambiar la imagen de fondo");
+        Intent i = shadowOf(actividad).getNextStartedActivity();
+        Intent dentro = i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class);
+        assertEquals(Intent.ACTION_SET_WALLPAPER, dentro.getAction());
+        assertEquals(0x80000000, colorRaiz());
+    }
+
     // ---------- Ayudas ----------
+
+    private SharedPreferences ajustes() {
+        return actividad.getSharedPreferences("ajustes", 0);
+    }
+
+    private int colorRaiz() {
+        View r = ((ViewGroup) actividad.findViewById(android.R.id.content)).getChildAt(0);
+        return ((ColorDrawable) r.getBackground()).getColor();
+    }
+
+    private void elegirEnAjustes(String opcion) {
+        ((View) conTexto("Todas las apps").getParent()).performLongClick();
+        esperar();
+        AlertDialog d = ShadowAlertDialog.getLatestAlertDialog();
+        ListView l = d.getListView();
+        for (int i = 0; i < l.getAdapter().getCount(); i++) {
+            if (opcion.equals(l.getAdapter().getItem(i))) {
+                shadowOf(l).performItemClick(i);
+                esperar();
+                return;
+            }
+        }
+        throw new AssertionError("Falta la opción " + opcion);
+    }
 
     private void deslizar(int y0, int y1) {
         long t = SystemClock.uptimeMillis();
@@ -171,7 +231,13 @@ public class InicioActivityTest {
     private void captura(String nombre) throws Exception {
         View v = raiz();
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
-        v.draw(new Canvas(b));
+        Canvas c = new Canvas(b);
+        // Hace de fondo del teléfono: un degradado claro, el caso más difícil para leer.
+        Paint p = new Paint();
+        p.setShader(new LinearGradient(0, 0, 0, v.getHeight(), 0xFF9CC4E4, 0xFFE8C9A0,
+                Shader.TileMode.CLAMP));
+        c.drawPaint(p);
+        v.draw(c);
         File d = new File("build/capturas");
         d.mkdirs();
         try (FileOutputStream o = new FileOutputStream(new File(d, nombre + ".png"))) {

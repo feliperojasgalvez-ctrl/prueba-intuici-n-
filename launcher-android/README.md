@@ -1,10 +1,11 @@
 # Inicio oscuro
 
-Pantalla de inicio (launcher) minimalista para Android 8 o superior: fondo negro, reloj, hasta 6 apps favoritas y una lista con buscador. No usa internet.
+Pantalla de inicio (launcher) minimalista para Android 8 o superior: fondo negro o el del teléfono, reloj, widgets, hasta 6 apps favoritas y una lista con buscador. No usa internet.
 
 - Deslizar hacia arriba: todas las apps. Hacia abajo: volver.
 - Mantener pulsada una app: añadirla a inicio, quitarla, subirla, ver su información o desinstalarla.
-- Mantener pulsado el fondo: color de acento, íconos y pantalla de inicio predeterminada.
+- Mantener pulsado un widget: cambiar su altura, subirlo, configurarlo o quitarlo.
+- Mantener pulsado el fondo: añadir widgets, estilo e imagen de fondo, color de acento, íconos y pantalla de inicio predeterminada.
 
 ## Compilar
 

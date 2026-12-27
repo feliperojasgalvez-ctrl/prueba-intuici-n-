@@ -41,11 +41,13 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ScrollView;
 import android.widget.TextClock;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -58,12 +60,17 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Pantalla de inicio: reloj y favoritas; al deslizar hacia arriba, todas las apps. */
+/** Pantalla de inicio: reloj, widgets y favoritas; al deslizar hacia arriba, todas las apps. */
 public class InicioActivity extends Activity {
 
     private static final int MAX_FAVORITAS = 6;
     private static final int TEXTO = 0xFFE8E6E1;
     private static final int TENUE = 0xFF8A8883;
+    /** Gris más claro, legible sobre una foto. */
+    private static final int TENUE_SOBRE_FOTO = 0xFFD6D4CF;
+    private static final String[] NOMBRES_FONDO = {
+            "Negro puro", "Fondo del teléfono, oscurecido", "Fondo del teléfono, original"};
+    private static final int[] VELOS = {Color.BLACK, 0x80000000, Color.TRANSPARENT};
     private static final String[] NOMBRES_ACENTO = {"Ámbar", "Menta", "Cielo", "Coral", "Blanco"};
     private static final int[] ACENTOS = {0xFFF2A65A, 0xFF7FD1AE, 0xFF8AB8F0, 0xFFF08A80, TEXTO};
 
@@ -77,10 +84,13 @@ public class InicioActivity extends Activity {
     private LauncherApps launcherApps;
     private GestureDetector gestos;
 
+    private FrameLayout raiz;
     private LinearLayout inicio;
     private LinearLayout cajon;
     private LinearLayout favoritas;
     private TextClock hora;
+    private TextClock fecha;
+    private Widgets widgets;
     private TextView todas;
     private EditText buscador;
     private TextView vacio;
@@ -88,6 +98,7 @@ public class InicioActivity extends Activity {
     private final Adaptador adaptador = new Adaptador();
     private boolean cajonAbierto;
     private boolean listaArribaAlTocar;
+    private boolean widgetDesplazable;
 
     public InicioActivity() {
         ColorMatrix m = new ColorMatrix();
@@ -111,8 +122,7 @@ public class InicioActivity extends Activity {
         ajustes = getSharedPreferences("ajustes", MODE_PRIVATE);
         launcherApps = getSystemService(LauncherApps.class);
 
-        FrameLayout raiz = new FrameLayout(this);
-        raiz.setBackgroundColor(Color.BLACK);
+        raiz = new FrameLayout(this);
         inicio = crearInicio();
         cajon = crearCajon();
         raiz.addView(inicio, llenar());
@@ -134,6 +144,7 @@ public class InicioActivity extends Activity {
 
         gestos = new GestureDetector(this, new Deslizar());
         aplicarAcento();
+        aplicarFondo();
         launcherApps.registerCallback(cambios, principal);
         cargarApps();
     }
@@ -145,8 +156,22 @@ public class InicioActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        widgets.escuchar();
+        widgets.actualizar();
+    }
+
+    @Override
+    protected void onActivityResult(int peticion, int resultado, Intent datos) {
+        super.onActivityResult(peticion, resultado, datos);
+        widgets.resultado(peticion, resultado);
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
+        widgets.dejarDeEscuchar();
         cerrarCajon();
     }
 
@@ -194,7 +219,7 @@ public class InicioActivity extends Activity {
         hora.setOnClickListener(v -> abrir(new Intent(AlarmClock.ACTION_SHOW_ALARMS)));
         c.addView(hora, ajustado());
 
-        TextClock fecha = new TextClock(this);
+        fecha = new TextClock(this);
         String patron = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM");
         fecha.setFormat24Hour(patron);
         fecha.setFormat12Hour(patron);
@@ -206,8 +231,21 @@ public class InicioActivity extends Activity {
                 System.currentTimeMillis()))));
         c.addView(fecha, ajustado());
 
-        View espacio = new View(this);
-        c.addView(espacio, new LinearLayout.LayoutParams(1, 0, 1f));
+        LinearLayout zona = columna();
+        zona.setOnLongClickListener(v -> {
+            mostrarAjustes();
+            return true;
+        });
+        ScrollView desplazable = new ScrollView(this);
+        desplazable.setFillViewport(true);
+        desplazable.setVerticalScrollBarEnabled(false);
+        desplazable.addView(zona, ancho());
+        LinearLayout.LayoutParams pz = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        pz.topMargin = dp(12);
+        pz.bottomMargin = dp(12);
+        c.addView(desplazable, pz);
+        widgets = new Widgets(this, ajustes, zona);
 
         favoritas = columna();
         c.addView(favoritas, ancho());
@@ -224,7 +262,6 @@ public class InicioActivity extends Activity {
 
     private LinearLayout crearCajon() {
         LinearLayout c = columna();
-        c.setBackgroundColor(Color.BLACK);
         c.setClickable(true);
         c.setPadding(dp(20), dp(16), dp(20), 0);
 
@@ -299,6 +336,7 @@ public class InicioActivity extends Activity {
                 if (!ajustes.contains("favoritas") && !apps.isEmpty()) guardarFavoritas(sugeridas());
                 filtrar();
                 pintarFavoritas();
+                widgets.actualizar();
             });
         });
     }
@@ -380,6 +418,7 @@ public class InicioActivity extends Activity {
             if (a == null) continue; // Desinstalada o en un perfil pausado.
             TextView t = filaApp(26);
             rellenar(t, a, 28);
+            sombrear(t);
             t.setBackground(pulsacion());
             t.setOnClickListener(v -> abrirApp(a));
             t.setOnLongClickListener(v -> {
@@ -389,8 +428,9 @@ public class InicioActivity extends Activity {
             favoritas.addView(t, ancho());
         }
         if (favoritas.getChildCount() == 0) {
-            TextView t = texto("Mantén pulsada una app en la lista para traerla aquí", 16, TENUE);
+            TextView t = texto("Mantén pulsada una app en la lista para traerla aquí", 16, tenue());
             t.setPadding(dp(12), dp(12), dp(12), dp(12));
+            sombrear(t);
             favoritas.addView(t, ancho());
         }
     }
@@ -451,6 +491,12 @@ public class InicioActivity extends Activity {
         boolean iconos = ajustes.getBoolean("iconos", false);
         List<String> opciones = new ArrayList<>();
         List<Runnable> acciones = new ArrayList<>();
+        opciones.add("Añadir widget");
+        acciones.add(() -> widgets.elegir(fondo));
+        opciones.add("Estilo del fondo");
+        acciones.add(this::elegirFondo);
+        opciones.add("Cambiar la imagen de fondo");
+        acciones.add(this::cambiarImagen);
         opciones.add("Color de acento");
         acciones.add(this::elegirAcento);
         opciones.add(iconos ? "Ocultar íconos" : "Mostrar íconos en gris");
@@ -471,6 +517,51 @@ public class InicioActivity extends Activity {
         opciones.add("Ajustes del teléfono");
         acciones.add(() -> abrir(new Intent(Settings.ACTION_SETTINGS)));
         dialogo("Inicio oscuro", opciones, acciones);
+    }
+
+    private void elegirFondo() {
+        new AlertDialog.Builder(this)
+                .setTitle("Estilo del fondo")
+                .setSingleChoiceItems(NOMBRES_FONDO, indiceFondo(), (d, n) -> {
+                    guardarFondo(n);
+                    d.dismiss();
+                })
+                .show();
+    }
+
+    private void cambiarImagen() {
+        if (indiceFondo() == 0) guardarFondo(1); // En negro puro no se vería la imagen elegida.
+        abrir(Intent.createChooser(new Intent(Intent.ACTION_SET_WALLPAPER), "Elegir fondo con"));
+    }
+
+    private void guardarFondo(int n) {
+        ajustes.edit().putInt("fondo", n).apply();
+        aplicarFondo();
+        pintarFavoritas();
+    }
+
+    private int indiceFondo() {
+        return Math.max(0, Math.min(VELOS.length - 1, ajustes.getInt("fondo", 0)));
+    }
+
+    /** La ventana siempre deja ver el fondo del teléfono; aquí se decide cuánto se tapa. */
+    private void aplicarFondo() {
+        raiz.setBackgroundColor(VELOS[indiceFondo()]);
+        cajon.setBackgroundColor(indiceFondo() == 0 ? Color.BLACK : 0xB3000000);
+        fecha.setTextColor(tenue());
+        todas.setTextColor(tenue());
+        sombrear(hora);
+        sombrear(fecha);
+        sombrear(todas);
+    }
+
+    private int tenue() {
+        return indiceFondo() == 0 ? TENUE : TENUE_SOBRE_FOTO;
+    }
+
+    private void sombrear(TextView t) {
+        if (indiceFondo() == 0) t.setShadowLayer(0, 0, 0, 0);
+        else t.setShadowLayer(dp(6), 0, dp(1), 0xB3000000);
     }
 
     private void elegirAcento() {
@@ -510,6 +601,7 @@ public class InicioActivity extends Activity {
         cajon.setAlpha(0f);
         cajon.setTranslationY(dp(48));
         cajon.animate().alpha(1f).translationY(0f).setDuration(180).withEndAction(null);
+        inicio.animate().alpha(0f).setDuration(120); // El cajón puede ser translúcido.
         inicio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
     }
 
@@ -521,6 +613,7 @@ public class InicioActivity extends Activity {
         buscador.clearFocus();
         inicio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         cajon.animate().cancel();
+        inicio.animate().alpha(1f).setDuration(140);
         cajon.animate().alpha(0f).translationY(dp(48)).setDuration(140)
                 .withEndAction(() -> {
                     if (!cajonAbierto) cajon.setVisibility(View.GONE);
@@ -531,6 +624,7 @@ public class InicioActivity extends Activity {
     public boolean dispatchTouchEvent(MotionEvent e) {
         if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
             listaArribaAlTocar = !lista.canScrollVertically(-1);
+            widgetDesplazable = !cajonAbierto && puedeBajar(inicio, e.getRawX(), e.getRawY());
         }
         if (gestos.onTouchEvent(e)) {
             // Era un deslizamiento: que no cuente además como toque sobre una app.
@@ -539,13 +633,29 @@ public class InicioActivity extends Activity {
         return super.dispatchTouchEvent(e);
     }
 
+    /** Si lo que hay bajo el dedo aún puede desplazarse, el gesto es suyo y no abre la lista. */
+    private static boolean puedeBajar(View v, float x, float y) {
+        if (v.getVisibility() != View.VISIBLE) return false;
+        int[] p = new int[2];
+        v.getLocationOnScreen(p);
+        if (x < p[0] || y < p[1] || x >= p[0] + v.getWidth() || y >= p[1] + v.getHeight()) return false;
+        if (v.canScrollVertically(1) && (v instanceof ScrollView || v instanceof AbsListView)) return true;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (puedeBajar(g.getChildAt(i), x, y)) return true;
+            }
+        }
+        return false;
+    }
+
     private final class Deslizar extends GestureDetector.SimpleOnGestureListener {
         @Override
         public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
             if (a == null || b == null) return false;
             float dy = b.getY() - a.getY();
             if (Math.abs(dy) < dp(60) || Math.abs(dy) < Math.abs(b.getX() - a.getX())) return false;
-            if (!cajonAbierto && dy < 0) {
+            if (!cajonAbierto && dy < 0 && !widgetDesplazable) {
                 abrirCajon();
                 return true;
             }
