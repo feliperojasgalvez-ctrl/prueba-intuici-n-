@@ -11,6 +11,7 @@ const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
 const { css: cssEscena, escena } = require('./humo_escena');
 const { cssLogo, emblemaSvg, logoCompleto } = require('./logo');
+const { pintar } = require('./paletas');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -158,7 +159,7 @@ document.querySelectorAll('.marca').forEach(e => { e.querySelector('svg').outerH
   });
   try {
     const html = path.join(tmp, 'v.html');
-    fs.writeFileSync(html, pagina);
+    fs.writeFileSync(html, pintar(pagina, valor('--paleta') || 'grafito'));
     if (FOTOS) {
       fs.mkdirSync(FOTOS, { recursive: true });
       const p = await nav.newPage({ viewport: VISTA });
