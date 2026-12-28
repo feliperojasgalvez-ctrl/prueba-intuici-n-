@@ -1,5 +1,5 @@
 // Reel de Instagram que invita al canal de YouTube: un reto rápido, fragmentos reales de los videos y el nombre del canal. Sin voz.
-// Uso: node videos/promo_canal.js --clips clips.json [--canal "@RefugioArcano6"] [--resultado 1-3] [--fotos carpeta]
+// Uso: node videos/promo_canal.js --clips clips.json [--canal "@RefugioArcano6"] [--paleta grafito|original] [--resultado 1-3] [--fotos carpeta]
 // clips.json: [{ "video": "ruta.mp4", "desde": 12.5, "texto": "Retos", "recorte": "1200:1080:360:0", "velocidad": 1.5 }, ...]
 // El recorte (ancho:alto:x:y) debe tener proporción 10:9.
 const { chromium } = require('playwright');
@@ -12,6 +12,7 @@ const { pathToFileURL } = require('url');
 const { comun, estilos } = require('./escenas');
 const { emblema, arco } = require('./logo');
 const { naipes } = require('./naipes');
+const { pintar } = require('./paletas');
 const { FPS, RAIZ, SALIDA, CODEC, dibujos, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
@@ -180,7 +181,7 @@ document.querySelectorAll('.marca').forEach(e => document.body.append(e));}}</sc
       if (!fs.existsSync(path.join(tmp, `c${i}_${CUADROS - 1}.jpg`)))
         throw new Error('Fragmento demasiado corto: ' + c.texto);
     });
-    fs.writeFileSync(html, pagina(tmp));
+    fs.writeFileSync(html, pintar(pagina(tmp), valor('--paleta') || 'grafito'));
     if (FOTOS) {
       fs.mkdirSync(FOTOS, { recursive: true });
       const p = await nav.newPage({ viewport: VISTA });

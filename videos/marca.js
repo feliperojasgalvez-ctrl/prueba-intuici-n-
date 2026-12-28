@@ -9,55 +9,11 @@ const { estilos } = require('./escenas');
 const { emblema } = require('./logo');
 const { naipes } = require('./naipes');
 const { RAIZ } = require('./captura');
+const { NIEBLA, pintar } = require('./paletas');
 
 const carpeta = process.argv[2] || '.',
   paleta = process.argv[3] || '';
-// Cada paleta cambia los colores de la original (noche violeta y oro).
-const metal = (a, b, c, d) => ({
-  '#f7e3b0': a,
-  '#b88a45': b,
-  '#f1d596': c,
-  '#a97b3a': d,
-  '#d2a65c': b,
-  '#f4dca2': c,
-  '#c3954d': b,
-  '#d9b36b': b,
-  '#f4deaa': a,
-});
-const noche = (claro, medio, oscuro, fondo, tinta) => ({
-  '#38277a': claro,
-  '#4a3596': claro,
-  '#1f1752': medio,
-  '#241a5c': medio,
-  '#0d0b2b': oscuro,
-  '#0f0c30': oscuro,
-  '#070717': fondo,
-  '#080718': fondo,
-  '#1d1950': medio,
-  '#0c0a28': oscuro,
-  '#14113c': oscuro,
-  '#120e33': oscuro,
-  '#221a55': tinta,
-});
-const PALETAS = {
-  grafito: {
-    ...metal('#f6cfae', '#b06a3a', '#eab087', '#96542a'),
-    ...noche('#414144', '#242427', '#121214', '#08080a', '#1b1b1e'),
-    niebla: '.55 0 0 0 -.12  .54 0 0 0 -.12  .53 0 0 0 -.115',
-  },
-  petroleo: {
-    ...metal('#f3f7f8', '#8b9ba3', '#dde6ea', '#75868e'),
-    ...noche('#1d5361', '#0f313c', '#081a21', '#040d11', '#0d2a34'),
-    niebla: '.25 0 0 0 -.07  .7 0 0 0 -.15  .8 0 0 0 -.17',
-  },
-};
-if (paleta && !PALETAS[paleta]) throw new Error('Paletas: ' + Object.keys(PALETAS).join(', '));
-const pinta = (html) =>
-  Object.entries(PALETAS[paleta] || {}).reduce(
-    (h, [de, a]) => h.replaceAll(de === 'niebla' ? NIEBLA : de, a),
-    html,
-  );
-const NIEBLA = '.5 0 0 0 -.12  .3 0 0 0 -.09  .95 0 0 0 -.2';
+const pinta = (html) => pintar(html, paleta);
 const NOMBRE =
   'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'logo-nombre.png')).toString('base64');
 const pagina = (ancho, alto, css, cuerpo, js) => `<!DOCTYPE html><meta charset="utf-8"><style>
