@@ -1,6 +1,7 @@
 """Dos canciones originales para humo_colores.js: un vals misterioso en re menor y, desde el cambio, un tema con ritmo en mi menor.
 Uso: musica_humo.py eventos.json salida.wav   (eventos.json: dura, cambio, segunda, fin y rondas con T y notas)
-Con «cambio» negativo suena solo la segunda canción, para los cortos."""
+Con «cambio» negativo suena solo la segunda canción, para los cortos.
+Opcionales: «inicio» de la primera vuelta y «vueltas» [canción 1, canción 2] para videos más largos; «no» en una ronda da un acorde grave."""
 
 import json, sys, wave
 import numpy as np
@@ -69,8 +70,12 @@ DM, SIB, SOLM, LA, FA, DO = [38, 57, 62, 65, 69], [34, 58, 62, 65, 70], [43, 58,
 VUELTAS1 = [[DM, SIB, SOLM, LA], [DM, FA, SOLM, LA], [SIB, DO, DM, LA], [DM, SOLM, SIB, LA], [SOLM, DM, SIB, LA], [DM, FA, SIB, LA]]
 MELODIA1 = {1: [(0, 81, 2), (2, 79, 1), (3, 77, 3), (6, 79, 2), (8, 77, 1), (9, 76, 3)], 3: [(0, 77, 2), (2, 79, 1), (3, 82, 3), (6, 81, 2), (8, 77, 1), (9, 73, 3)], 5: [(0, 81, 1.5), (1.5, 84, 1.5), (3, 81, 3), (6, 82, 1.5), (7.5, 81, 1.5), (9, 76, 3)]}
 SOLO2 = CAMBIO < 0
+v1, v2 = c.get("vueltas", [6, 7])
+if v1 > 6:
+    VUELTAS1 = [VUELTAS1[v % 6] for v in range(v1)]
+    MELODIA1 = {v: MELODIA1[v % 6] for v in range(v1) if v % 6 in MELODIA1}
 acordes = []  # (inicio, fin, acorde), para afinar los efectos con lo que suena
-t0 = c["rondas"][0]["T"] - 7.8
+t0 = c.get("inicio", c["rondas"][0]["T"] - 7.8)
 compases = [(t0 - 6, SIB), (t0 - 3, LA)] + [(t0 + 12 * v + 3 * k, a) for v, V in enumerate(VUELTAS1) for k, a in enumerate(V)]
 if SOLO2:
     compases, MELODIA1 = [], {}
@@ -99,6 +104,9 @@ MIM, DO2, SOL, RE, LAM, SI = [40, 59, 64, 67, 71], [36, 60, 64, 67, 72], [43, 59
 VUELTAS2 = [[MIM, DO2, SOL, RE], [MIM, LAM, DO2, SI], [MIM, DO2, SOL, RE], [LAM, DO2, MIM, SI], [MIM, DO2, SOL, RE], [DO2, RE, MIM, SI], [MIM, DO2, SOL, RE]]
 MELODIA2 = {1: [(0, 76, 1.5), (1.5, 79, 0.5), (2, 78, 1), (3, 76, 1), (4, 72, 2), (6, 76, 2), (8, 79, 1.5), (9.5, 76, 0.5), (10, 72, 2), (12, 75, 3)], 3: [(0, 81, 1), (1, 79, 1), (2, 76, 2), (4, 79, 1.5), (5.5, 76, 0.5), (6, 72, 2), (8, 71, 1), (9, 76, 1), (10, 79, 2), (12, 78, 3)], 5: [(0, 79, 1), (1, 76, 1), (2, 79, 2), (4, 81, 1.5), (5.5, 78, 0.5), (6, 74, 2), (8, 83, 2), (10, 79, 2), (12, 78, 3)]}
 P = C / 4
+if v2 > 7:
+    VUELTAS2 = [VUELTAS2[v % 7] for v in range(v2)]
+    MELODIA2 = {v: MELODIA2[v % 7] for v in range(v2) if v % 7 in MELODIA2}
 compases = [(SEGUNDA - C, SI)] + [(SEGUNDA + C * (4 * v + k), a) for v, V in enumerate(VUELTAS2) for k, a in enumerate(V)]
 for n, (t, a) in enumerate(compases):
     if t > DUR - 4.2:
@@ -143,6 +151,10 @@ for r in c["rondas"]:
     u = np.linspace(0, 1, n)
     pon(z / abs(z).max() * u**3 * np.clip((1 - u) / 0.12, 0, 1), r["T"] - 0.8, 0.08, 0, 0.5, efectos)
     a = ac(r["T"] + 0.3)
+    if r.get("no"):
+        for j, m in enumerate((a[2] + 12, a[1] + 12)):
+            caja_musica(m, r["T"] + 0.05 + 0.16 * j, 0.1, 0, 1.6, efectos)
+        continue
     for j, m in enumerate([a[1], a[2], a[3], a[1] + 12, a[2] + 12, a[3] + 12]):
         caja_musica(m + 12, r["T"] + 0.3 + 0.055 * j, 0.085, (j - 2.5) / 4, 2.6, efectos)
 

@@ -150,3 +150,7 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 Los videos nuevos llevan el logo: `logo.js` exporta `cssLogo`, `emblemaSvg`, `logoCompleto` y `logoHorizontal`.
 
 Los retos de humo de colores (`humo_colores.js` y `humo_colores_promo.js`) también usan grafito y cobre, y admiten `--paleta original`.
+
+### La regla secreta
+
+`node videos/regla.js` crea un video horizontal de unos 4 minutos: el espectador clasifica sellos sin conocer la regla (la luna mira a la estrella) y al final se revela. Con otra `--semilla` salen sellos nuevos. Al empezar muestra cuánto acertaría quien siguiera otro rasgo, para comprobar que no hay pistas falsas. La página está en `regla_escena.js`.
