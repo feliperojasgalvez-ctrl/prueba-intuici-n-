@@ -89,23 +89,29 @@ const tema = ({ D, crear, lim, s3, sale, azar }) => {
       '<path d="M-58-6C-40 22 40 22 58-6M0 14V-26M0-26L30-2H0"/>',
     ],
     R = D.RUNAS;
-  const sello = (e) =>
+  const piedra = (forma, dentro) =>
     '<svg viewBox="-270 -270 540 540"><defs><linearGradient id="roca" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4a4c"/><stop offset=".5" stop-color="#2c2c2f"/><stop offset="1" stop-color="#17171a"/></linearGradient></defs>' +
-    `<path d="${FORMAS[e.forma]}" fill="url(#roca)" stroke="#0a0a0b" stroke-width="5" stroke-linejoin="round"/>` +
-    `<path d="${FORMAS[e.forma]}" transform="scale(.91)" fill="none" stroke="#c98a62" stroke-width="2.5" opacity=".75"/>` +
-    `<g class="ruido"><g transform="translate(0 -152)" fill="none" stroke="#c98a62" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${ADORNOS[e.adorno]}</g>` +
-    Array.from(
-      { length: e.puntos },
-      (_, i) => `<circle cx="${(i - (e.puntos - 1) / 2) * 28}" cy="156" r="7" fill="#c98a62"/>`,
-    ).join('') +
-    '</g>' +
-    e.fila
-      .map((q, j) => {
-        const p = `<path class="${q}" transform="translate(${(j - 1) * 108} 0)" d="${q == 'r' ? R.r[e.relleno] : R[q]}"/>`;
-        return q == 'r' ? `<g class="ruido">${p}</g>` : p;
-      })
-      .join('') +
-    '<path class="flecha" d="M-56 104H52M34 88L54 104L34 120" fill="none" stroke="#fff3e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/></svg>';
+    `<path d="${FORMAS[forma]}" fill="url(#roca)" stroke="#0a0a0b" stroke-width="5" stroke-linejoin="round"/>` +
+    `<path d="${FORMAS[forma]}" transform="scale(.91)" fill="none" stroke="#c98a62" stroke-width="2.5" opacity=".75"/>` +
+    dentro +
+    '</svg>';
+  const sello = (e) =>
+    piedra(
+      e.forma,
+      `<g class="ruido"><g transform="translate(0 -152)" fill="none" stroke="#c98a62" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${ADORNOS[e.adorno]}</g>` +
+        Array.from(
+          { length: e.puntos },
+          (_, i) => `<circle cx="${(i - (e.puntos - 1) / 2) * 28}" cy="156" r="7" fill="#c98a62"/>`,
+        ).join('') +
+        '</g>' +
+        e.fila
+          .map((q, j) => {
+            const p = `<path class="${q}" transform="translate(${(j - 1) * 108} 0)" d="${q == 'r' ? R.r[e.relleno] : R[q]}"/>`;
+            return q == 'r' ? `<g class="ruido">${p}</g>` : p;
+          })
+          .join('') +
+        '<path class="flecha" d="M-56 104H52M34 88L54 104L34 120" fill="none" stroke="#fff3e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>',
+    );
 
   // Paisaje: montañas, un círculo de piedras lejanas y dos braseros.
   const monte = (y, alto, n, c) => {
@@ -132,7 +138,7 @@ const tema = ({ D, crear, lim, s3, sale, azar }) => {
         .join('') +
       '<ellipse cx="960" cy="800" rx="290" ry="26" fill="#000" opacity=".5"/></svg>',
   );
-  const braseros = crear('fondo-r', '<svg viewBox="0 0 1920 1080">' + X.map(brasero).join('') + '</svg>');
+  const braseros = X.map((x) => crear('fondo-r', '<svg viewBox="0 0 1920 1080">' + brasero(x) + '</svg>'));
   const lienzo = document.createElement('canvas');
   lienzo.className = 'fuego';
   lienzo.width = 960;
@@ -159,15 +165,16 @@ const tema = ({ D, crear, lim, s3, sale, azar }) => {
   return {
     sello,
     radio: 330,
-    pinta(t, abre, lado) {
+    piedra,
+    luz,
+    pinta(t, abre, lado, xs = X.map((x) => x + lado)) {
       const f = 0.32 + 0.68 * abre;
-      braseros.style.transform = `translateX(${lado}px)`;
+      braseros.forEach((d, b) => (d.style.transform = `translateX(${xs[b] - X[b]}px)`));
       g.setTransform(0.5, 0, 0, 0.5, 0, 0);
       g.clearRect(0, 0, 1920, 1080);
       g.globalCompositeOperation = 'lighter';
-      X.forEach((x0, b) => {
-        const x = x0 + lado,
-          halo = g.createRadialGradient(x, Y - 40, 0, x, Y - 40, 330);
+      xs.forEach((x, b) => {
+        const halo = g.createRadialGradient(x, Y - 40, 0, x, Y - 40, 330);
         halo.addColorStop(0, `rgba(240,140,70,${0.34 * f * (0.93 + 0.07 * Math.sin(t * 9 + b * 2))})`);
         halo.addColorStop(1, 'rgba(240,140,70,0)');
         g.fillStyle = halo;
