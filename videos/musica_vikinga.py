@@ -166,14 +166,15 @@ for a in np.arange(-3, DUR, 31):
     pon(v, a, 0.1, 0.2, 0.2)
 
 # Introducción: viento, cuerda al aire, un tambor lejano y una llamada de arco.
-cuerda(0.1, 12, 50, 0.32, 0.15)
-for a in (0.3, 3.0, 6.0, 9.0, 10.5):
-    golpe(BOMBO, a, 0.6, 0, 0.9, 0.6)
-    golpe(MARCO, a + 0.02, 0.35, 0.1, 0.82, 0.6)
-sopla(ARCO, [(0, 57, 0.5), (0.5, 62, 2.6), (3.2, 65, 0.6), (3.8, 64, 0.5), (4.3, 60, 1.0), (5.3, 62, 3)], 2.2, 0.62, -0.1, 12)
+if not c.get("corto"):  # los videos cortos empiezan en la danza
+    cuerda(0.1, 12, 50, 0.32, 0.15)
+    for a in (0.3, 3.0, 6.0, 9.0, 10.5):
+        golpe(BOMBO, a, 0.6, 0, 0.9, 0.6)
+        golpe(MARCO, a + 0.02, 0.35, 0.1, 0.82, 0.6)
+    sopla(ARCO, [(0, 57, 0.5), (0.5, 62, 2.6), (3.2, 65, 0.6), (3.8, 64, 0.5), (4.3, 60, 1.0), (5.3, 62, 3)], 2.2, 0.62, -0.1, 12)
 # Primera parte: marcha lenta. Lira, luego arco, luego flauta, y al final juntos.
 L = 3.0
-n1 = int(round((c["cambio"] - 0.5 - 12) / L))
+n1 = max(0, int(round((c["cambio"] - 0.5 - 12) / L)))
 CANTO = [None, ("arco", "a"), ("flauta", "b"), ("arco", "d"), ("juntos", "c")]
 for k in range(n1):
     t, p = 12 + k * L, k // 4
@@ -201,12 +202,13 @@ for k in range(n1):
             if q[0] != "arco":
                 sopla(FLAUTA, [(a, m, d) for a, m, d in f], t0, 0.42, 0.35, 0, 0.05, 0.05, 0.7)
 # Pausa: un solo golpe y un redoble que crece.
-T = 12 + n1 * L
-golpe(BOMBO, T, 0.8, 0, 0.88, 0.7)
-cuerda(T, SEG - T - 0.2, 50, 0.3, 0.2)
-sopla(ARCO, [(0, 69, 1.4), (1.4, 67, 0.4), (1.8, 65, 0.4), (2.2, 62, 2.2)], T + 0.5, 0.55, -0.1, 12)
-r = REDOBLE[: int(3 * sr)]
-pon(r * (np.linspace(0, 1, len(r)) ** 2)[:, None], SEG - len(r) / sr, 0.8, 0, 0.4)
+if not c.get("corto"):  # los videos cortos empiezan en la danza
+    T = 12 + n1 * L
+    golpe(BOMBO, T, 0.8, 0, 0.88, 0.7)
+    cuerda(T, SEG - T - 0.2, 50, 0.3, 0.2)
+    sopla(ARCO, [(0, 69, 1.4), (1.4, 67, 0.4), (1.8, 65, 0.4), (2.2, 62, 2.2)], T + 0.5, 0.55, -0.1, 12)
+    r = REDOBLE[: int(3 * sr)]
+    pon(r * (np.linspace(0, 1, len(r)) ** 2)[:, None], SEG - len(r) / sr, 0.8, 0, 0.4)
 # Segunda parte: danza de tambores, bordón rasgueado y arco con fuerza.
 C = 3.25
 CANTO2 = ["a", "b", "c", "d", "c", "b", "a", "e", "f", "e", "c", "b"]
@@ -283,7 +285,7 @@ y = seco + 0.75 * rev[:N]
 y = np.fft.irfft(np.fft.rfft(y, axis=0) * np.clip(np.fft.rfftfreq(N, 1 / sr) / 38, 0, 1)[:, None] ** 2, N, axis=0)
 t = np.arange(N) / sr
 y *= (np.clip(t / 0.3, 0, 1) * np.clip((DUR - t) / 1.8, 0, 1))[:, None]
-y = np.tanh(y / np.sqrt((y[12 * sr :] ** 2).mean()) * 0.15)
+y = np.tanh(y / np.sqrt((y[(0 if c.get("corto") else 12) * sr :] ** 2).mean()) * 0.15)
 with wave.open(sys.argv[2], "wb") as w:
     w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
     w.writeframes((y * 32767).astype("<i2").tobytes())

@@ -160,3 +160,5 @@ Con `--tema runas` el juego usa piedras rúnicas y otra regla (el fuego va antes
 ### ¿Dónde está la runa?
 
 `node videos/donde_runa.js` crea un video horizontal de 12 rondas: una runa se esconde en una de tres piedras. Las respuestas se sortean, o se fijan con `--resultados 2,3,1,...`. Usa el paisaje de `regla_runas.js` y la música de `musica_runas.py`; con `--musica epica` o `--musica misterio` suena la de `musica_estilos.py`. Con `--musica vikinga --vcsl carpeta` suena `musica_vikinga.py`, hecha con grabaciones de instrumentos reales de [VCSL](https://github.com/sgossner/VCSL) (CC0, hay que descargarlas aparte).
+
+`node videos/runas_promo.js --vcsl carpeta` crea el corto vertical que promociona los dos videos de runas.
