@@ -154,3 +154,5 @@ Los retos de humo de colores (`humo_colores.js` y `humo_colores_promo.js`) tambi
 ### La regla secreta
 
 `node videos/regla.js` crea un video horizontal de unos 4 minutos: el espectador clasifica sellos sin conocer la regla (la luna mira a la estrella) y al final se revela. Con otra `--semilla` salen sellos nuevos. Al empezar muestra cuánto acertaría quien siguiera otro rasgo, para comprobar que no hay pistas falsas. La página está en `regla_escena.js`.
+
+Con `--tema runas` el juego usa piedras rúnicas y otra regla (el fuego va antes que el hielo), con paisaje y música propios (`regla_runas.js` y `musica_runas.py`). Para otra entrega, basta con un módulo de tema nuevo.

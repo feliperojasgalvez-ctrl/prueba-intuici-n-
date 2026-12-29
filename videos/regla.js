@@ -1,6 +1,6 @@
 // Video horizontal «La regla secreta»: 6 ejemplos, 20 rondas de «¿entra o no entra?», una prueba final y la regla.
-// Uso: node videos/regla.js [--semilla 11] [--marca "@refugioarcano"] [--fotos carpeta]
-// Regla: entra el sello cuya luna mira a la estrella. Los demás rasgos se reparten para que no den pistas.
+// Uso: node videos/regla.js [--tema runas] [--semilla 11] [--marca "@refugioarcano"] [--fotos carpeta]
+// Regla: entra el sello cuya luna mira a la estrella. Con --tema runas, la de regla_runas.js. Los demás rasgos se reparten para que no den pistas.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'),
@@ -15,7 +15,9 @@ const { FPS, RAIZ, SALIDA, CODEC, capturar } = require('./captura');
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
 const FOTOS = valor('--fotos');
-let semilla = Number(valor('--semilla') || 11);
+if (valor('--tema') && valor('--tema') !== 'runas') throw new Error('El único tema disponible es runas');
+const TEMA = valor('--tema') && require('./regla_runas');
+let semilla = Number(valor('--semilla') || (TEMA ? TEMA.semilla : 11));
 const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647,
   entero = (n) => Math.floor(azar() * n);
 const baraja = (l) => {
@@ -28,6 +30,7 @@ const baraja = (l) => {
 
 // Un sello al azar; la luna mira a la estrella (±10°) o al menos 115° hacia otro lado.
 const sello = (entra) => {
+  if (TEMA) return TEMA.sello(entra, azar, entero);
   const a = azar() * 360,
     b = a + 180 + (azar() - 0.5) * 70,
     c = (a + b) / 2 + (azar() < 0.5 ? 0 : 180),
@@ -50,17 +53,19 @@ const sello = (entra) => {
 };
 // Rasgos que alguien podría tomar por la regla.
 const lado = (g) => Math.round((((g % 360) + 360) % 360) / 90) % 4;
-const RASGOS = {
-  marco: (e) => e.marco,
-  puntos: (e) => e.puntos,
-  extra: (e) => e.extra,
-  puntas: (e) => e.puntas,
-  'luna abierta hacia': (e) => lado(e.giro),
-  'luna a la derecha': (e) => e.p[0] > 0,
-  'luna arriba': (e) => e.p[1] > -18,
-  'estrella a la derecha': (e) => e.p[2] > 0,
-  'estrella arriba': (e) => e.p[3] > -18,
-};
+const RASGOS = TEMA
+  ? TEMA.RASGOS
+  : {
+      marco: (e) => e.marco,
+      puntos: (e) => e.puntos,
+      extra: (e) => e.extra,
+      puntas: (e) => e.puntas,
+      'luna abierta hacia': (e) => lado(e.giro),
+      'luna a la derecha': (e) => e.p[0] > 0,
+      'luna arriba': (e) => e.p[1] > -18,
+      'estrella a la derecha': (e) => e.p[2] > 0,
+      'estrella arriba': (e) => e.p[3] > -18,
+    };
 const sesgo = (l) =>
   Math.max(
     ...Object.values(RASGOS).map((f) => {
@@ -89,6 +94,7 @@ const SELLOS = [...ejemplos, ...parte1, ...parte2];
 // En la prueba final, los cuatro sellos comparten adornos: solo cambia lo que importa y su posición.
 const primera = entero(4);
 const FINALES = [primera, (primera + 1 + entero(3)) % 4].map((ok) => {
+  if (TEMA) return { ok, sellos: TEMA.finales(ok, azar, entero) };
   const base = sello(true);
   return {
     ok,
@@ -101,15 +107,17 @@ const FINALES = [primera, (primera + 1 + entero(3)) % 4].map((ok) => {
     })),
   };
 });
-const EJEMPLO = {
-  entra: true,
-  p: [-88, 40, 92, -72, 70, 78],
-  giro: -32,
-  marco: 0,
-  puntos: 3,
-  extra: 0,
-  puntas: 5,
-};
+const EJEMPLO = TEMA
+  ? TEMA.EJEMPLO
+  : {
+      entra: true,
+      p: [-88, 40, 92, -72, 70, 78],
+      giro: -32,
+      marco: 0,
+      puntos: 3,
+      extra: 0,
+      puntas: 5,
+    };
 
 // Tiempos: compases de 3 s en la primera canción y de 3,25 s en la segunda.
 const C = 3.25,
@@ -182,8 +190,10 @@ ${cssLogo}
 .logo-c{left:1085px;top:128px;width:740px;height:716px}
 .suscribe{position:absolute;left:1060px;width:790px;top:880px;text-align:center;font:600 46px/1.3 Qu;text-shadow:0 2px 10px #000}
 .marca-r{position:absolute;left:52px;top:40px;display:flex;align-items:center;gap:14px;font:600 32px/1 Qu}
-.marca-r svg{width:58px;height:58px}`;
+.marca-r svg{width:58px;height:58px}
+${TEMA ? TEMA.css : ''}`;
 const datos = {
+  ...(TEMA ? { TEXTOS: TEMA.TEXTOS, RUNAS: TEMA.RUNAS } : {}),
   SELLOS,
   TIEMPOS,
   FINALES,
@@ -195,7 +205,7 @@ const datos = {
   LOGO: logoCompleto(740, '#121214'),
   EMBLEMA: emblemaSvg(58, '#121214'),
 };
-const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body><script>(${escena})(${JSON.stringify(datos).replace(/</g, '\\u003c')})</script>`;
+const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body><script>(${escena})(${JSON.stringify(datos).replace(/</g, '\\u003c')}${TEMA ? ',' + TEMA.tema : ''})</script>`;
 
 (async () => {
   const sn = (l) => l.map((e) => (e.entra ? 'S' : 'N')).join('');
@@ -288,10 +298,14 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
     ].sort((a, b) => a.T - b.T);
     fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'la-regla-secreta.mp4');
-    execFileSync('python3', [path.join(__dirname, 'musica_humo.py'), path.join(tmp, 'e.json'), wav], {
-      stdio: 'inherit',
-    });
+      destino = path.join(SALIDA, (TEMA ? TEMA.salida : 'la-regla-secreta') + '.mp4');
+    execFileSync(
+      'python3',
+      [path.join(__dirname, TEMA ? TEMA.musica : 'musica_humo.py'), path.join(tmp, 'e.json'), wav],
+      {
+        stdio: 'inherit',
+      },
+    );
     if (valor('--audio')) return fs.copyFileSync(wav, valor('--audio'));
     await capturar(nav, html, Math.round(DURA * FPS), tmp, VISTA);
     execFileSync(

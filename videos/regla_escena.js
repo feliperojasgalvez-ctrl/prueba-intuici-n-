@@ -1,5 +1,5 @@
 // Escena de «La regla secreta». Esta función se ejecuta dentro del navegador; D trae sellos y tiempos.
-module.exports = function escena(D) {
+module.exports = function escena(D, TEMA) {
   const { SELLOS, TIEMPOS, FINALES, H, DURA, MARCA, LOGO, EMBLEMA } = D;
   const lim = (x) => Math.max(0, Math.min(1, x)),
     s3 = (x) => ((x = lim(x)), x * x * (3 - 2 * x)),
@@ -15,6 +15,8 @@ module.exports = function escena(D) {
   };
   let semilla = 7;
   const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+
+  const tx = (s) => (D.TEXTOS && D.TEXTOS[s]) || s;
 
   // Fondo: niebla dibujada una sola vez, que se desplaza despacio, y polvo de cobre.
   const niebla = document.createElement('canvas');
@@ -79,6 +81,9 @@ module.exports = function escena(D) {
   );
   const hojas = [...puerta.querySelectorAll('.hoja')];
   const brillo = crear('brillo');
+  // Un tema cambia el escenario y los sellos; sin tema, es la puerta del Refugio.
+  const tema = TEMA && TEMA({ D, crear, lim, s3, sale, azar });
+  if (tema) puerta.style.display = 'none';
   document.body.append(lienzo);
 
   // Sello: marco, luna, estrella y tres detalles que no significan nada.
@@ -111,6 +116,7 @@ module.exports = function escena(D) {
     '<path d="M-7-28H7V-7H28V7H7V28H-7V7H-28V-7H-7Z"/>',
   ];
   const sello = (e) => {
+    if (tema) return tema.sello(e);
     const [mx, my, sx, sy, ex, ey] = e.p;
     return (
       '<svg viewBox="-270 -270 540 540"><g class="deco">' +
@@ -129,7 +135,7 @@ module.exports = function escena(D) {
   };
 
   const texto = (html, a, b, css, clase = 'texto') => {
-    const d = crear(clase, html, css);
+    const d = crear(clase, tx(html), css);
     return (t) => {
       const o = entre(t, a, b);
       d.style.visibility = o ? '' : 'hidden';
@@ -235,14 +241,16 @@ module.exports = function escena(D) {
 
   // Rondas con un sello.
   const cab = crear('cab'),
-    botones = [crear('boton', 'No entra', 'left:120px'), crear('boton', 'Entra', 'left:1420px')],
+    botones = [crear('boton', tx('No entra'), 'left:120px'), crear('boton', tx('Entra'), 'left:1420px')],
     lema = crear('lema'),
     aro = crear(
       'lleno',
       '<svg viewBox="0 0 1920 1080"><circle cx="960" cy="540" r="288" fill="none" stroke="#ffffff1c" stroke-width="5"/><circle id="aro" cx="960" cy="540" r="288" fill="none" stroke="#eab087" stroke-width="7" stroke-linecap="round" transform="rotate(-90 960 540)"/></svg>',
     ),
     arco = aro.querySelector('#aro'),
-    VUELTA = 2 * Math.PI * 288;
+    RADIO = tema ? tema.radio : 288,
+    VUELTA = 2 * Math.PI * RADIO;
+  aro.querySelectorAll('circle').forEach((c) => c.setAttribute('r', RADIO));
   const sellos = SELLOS.map((e) => crear('sello', sello(e), 'left:690px;top:270px'));
   const puntos = crear('puntos', '<i></i>'.repeat(10));
 
@@ -264,7 +272,7 @@ module.exports = function escena(D) {
     capas = [...grande.querySelectorAll('.deco')],
     luna = grande.querySelector('.astro'),
     rayo = grande.querySelector('.rayo'),
-    largo = Math.hypot(D.EJEMPLO.p[2] - D.EJEMPLO.p[0], D.EJEMPLO.p[3] - D.EJEMPLO.p[1]);
+    largo = tema ? 0 : Math.hypot(D.EJEMPLO.p[2] - D.EJEMPLO.p[0], D.EJEMPLO.p[3] - D.EJEMPLO.p[1]);
   const galeria = D.GALERIA.map((n, i) => {
     const d = crear(
       'mini',
@@ -317,13 +325,14 @@ module.exports = function escena(D) {
           : ok
             ? `drop-shadow(0 0 ${46 * sale(z / 0.5)}px #f0a870)`
             : `grayscale(${s3(z / 0.4)}) brightness(${1 - 0.38 * s3(z / 0.5)})`;
+      if (tema) tema.mueve(d, ok, ap, z, va);
       if (ok) abre = s3((x - r.revela - 0.1) / 0.9) * (1 - s3((x - r.largo + 0.3) / 0.3));
       enRonda = 1;
       cuenta = r.jugada && z < 0 ? lim(-z / 3) * s3((x - 0.3) / 0.3) : 0;
       const j = r.jugada ? r.n : 0;
       cab.textContent = r.jugada ? `Parte ${r.parte}  ·  Ronda ${j} de 10` : 'Primero, solo observa';
       if (r.jugada) progreso = j - (z < 0 ? 1 : 0);
-      if (z > 0) lema.textContent = ok ? 'Entra' : 'No entra';
+      if (z > 0) lema.textContent = tx(ok ? 'Entra' : 'No entra');
       lema.style.color = ok ? '#fff' : '#d6d1cc';
       lema.style.opacity = entre(x, r.revela, r.largo, 0.25, 0.3);
       botones.forEach((b, k) => {
@@ -373,10 +382,11 @@ module.exports = function escena(D) {
         d.style.opacity = ap * (1 - s3((x - f.largo + 0.4) / 0.35)) * (ok ? 1 : 1 - 0.72 * q);
         d.style.transform = `translateY(${(1 - ap) * 40}px) scale(${ok ? 1 + 0.09 * q : 1})`;
         d.style.filter = ok && q ? `drop-shadow(0 0 ${34 * q}px #f0a870)` : '';
+        if (tema && ok) tema.elige(d, q);
       });
       if (dentro) {
         cab.textContent = `Prueba final  ·  ${n + 1} de 2`;
-        lema.textContent = z > 0 ? 'Entraba el ' + 'ABCD'[f.ok] : 'Solo uno puede entrar. ¿Cuál?';
+        lema.textContent = z > 0 ? tx('Entraba el ') + 'ABCD'[f.ok] : tx('Solo uno puede entrar. ¿Cuál?');
         lema.style.color = z > 0 ? '#f6cfae' : '#fff';
         lema.style.opacity =
           z > 0 ? entre(x, f.revela, f.largo, 0.25, 0.35) : entre(x, 0.1, f.revela, 0.4, 0.15);
@@ -392,7 +402,8 @@ module.exports = function escena(D) {
     const y = t - H.revela;
     grande.style.opacity = entre(t, H.revela, H.muestra, 0.6, 0.4);
     grande.style.visibility = y > 0 && t < H.muestra ? '' : 'hidden';
-    if (y > 0 && t < H.muestra) {
+    if (tema && y > 0 && t < H.muestra) tema.revela(grande, y);
+    if (!tema && y > 0 && t < H.muestra) {
       capas[1].style.opacity = 1 - 0.88 * s3((y - 1) / 1);
       const desvio = D.EJEMPLO.giro + 150 * (1 - s3((y - 2) / 1.6)) + 165 * s3((y - 8) / 1.1),
         ve = s3((y - 3.5) / 0.7) * (1 - s3((y - 8) / 0.3));
@@ -411,7 +422,8 @@ module.exports = function escena(D) {
         (e) => (e.style.opacity = 1 - 0.8 * s3((t - H.muestra - 5) / 0.8)),
       );
       d.style.filter = si ? '' : 'grayscale(.9) brightness(.8)';
-      r.setAttribute('opacity', si ? s3((t - a - 0.7) / 0.5) : 0);
+      if (tema) tema.galeria(d, si, t - a);
+      else r.setAttribute('opacity', si ? s3((t - a - 0.7) / 0.5) : 0);
     });
     filas.forEach((f, n) => {
       const o = entre(t, H.resultado + 0.8 + n * 0.9, H.cierre - 0.2, 0.5);
@@ -423,6 +435,7 @@ module.exports = function escena(D) {
     const c = s3((t - H.cierre - 0.6) / 1.1);
     puerta.style.transform =
       brillo.style.transform = `translateX(${-440 * s3((t - H.cierre + 0.3) / 0.6)}px)`;
+    if (tema) tema.pinta(t, abre, -440 * s3((t - H.cierre + 0.3) / 0.6));
     logo.style.opacity = c;
     logo.style.transform = `scale(${0.94 + 0.06 * c})`;
     suscribe.style.opacity = s3((t - H.cierre - 1.6) / 0.7);
