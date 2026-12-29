@@ -15,6 +15,8 @@ const { FPS, RAIZ, SALIDA, CODEC, capturar } = require('./captura');
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
 const FOTOS = valor('--fotos');
+// --vcsl carpeta: usa la música nórdica con instrumentos reales (ver musica_vikinga.py).
+const VCSL = valor('--vcsl');
 if (valor('--tema') && valor('--tema') !== 'runas') throw new Error('El único tema disponible es runas');
 const TEMA = valor('--tema') && require('./regla_runas');
 let semilla = Number(valor('--semilla') || (TEMA ? TEMA.semilla : 11));
@@ -276,6 +278,7 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
     }
     fs.mkdirSync(SALIDA, { recursive: true });
     const eventos = {
+      calma: [[H.finales, H.revela]],
       dura: DURA,
       cambio: H.pausa + 0.5,
       segunda: H.parte2,
@@ -301,7 +304,12 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
       destino = path.join(SALIDA, (TEMA ? TEMA.salida : 'la-regla-secreta') + '.mp4');
     execFileSync(
       'python3',
-      [path.join(__dirname, TEMA ? TEMA.musica : 'musica_humo.py'), path.join(tmp, 'e.json'), wav],
+      [
+        path.join(__dirname, VCSL ? 'musica_vikinga.py' : TEMA ? TEMA.musica : 'musica_humo.py'),
+        path.join(tmp, 'e.json'),
+        wav,
+        ...(VCSL ? [VCSL] : []),
+      ],
       {
         stdio: 'inherit',
       },

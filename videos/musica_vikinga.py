@@ -133,6 +133,8 @@ FR = {
     "a": [(0, 62, 2), (2, 65, 1), (3, 67, 2), (5, 65, 1), (6, 69, 4.5), (12, 67, 1), (13, 65, 1), (14, 64, 1), (15, 60, 2), (17, 64, 1), (18, 62, 5)],
     "b": [(0, 69, 3), (3, 72, 2), (5, 71, 1), (6, 69, 2), (8, 67, 1), (9, 65, 2.6), (12, 67, 2), (14, 69, 1), (15, 67, 1), (16, 65, 1), (17, 64, 1), (18, 62, 5)],
     "c": [(0, 74, 4), (4, 72, 1), (5, 71, 1), (6, 72, 2), (8, 69, 3.6), (13, 67, 1), (14, 69, 1), (15, 65, 2), (17, 60, 1), (18, 62, 5)],
+    "e": [(0, 62, 1), (1, 64, 1), (2, 65, 1), (3, 69, 3), (6, 67, 1), (7, 65, 1), (8, 64, 1), (9, 62, 2.6), (12, 65, 1), (13, 67, 1), (14, 69, 1), (15, 72, 2), (17, 71, 1), (18, 69, 5)],
+    "f": [(0, 74, 2), (2, 76, 1), (3, 77, 2), (5, 76, 1), (6, 74, 4), (11, 72, 1), (12, 71, 1), (13, 72, 1), (14, 71, 1), (15, 69, 2), (17, 67, 1), (18, 69, 5)],
     "d": [(1, 57, 1), (2, 60, 1), (3, 62, 5), (9, 64, 1), (10, 65, 1), (11, 64, 1), (12, 62, 2), (14, 60, 1), (15, 57, 2.6), (18, 62, 5)],
 }
 PULSADA = [[50, 57, 62, 65, 62, 57], [48, 55, 60, 64, 60, 55], [46, 53, 58, 62, 65, 62], [50, 57, 64, 65, 64, 57], [45, 52, 57, 60, 64, 60]]
@@ -176,7 +178,7 @@ CANTO = [None, ("arco", "a"), ("flauta", "b"), ("arco", "d"), ("juntos", "c")]
 for k in range(n1):
     t, p = 12 + k * L, k // 4
     arpa(t, L, (0, 0, 1, 0, 2, 1, 4, 3)[k % 8], 0.5 if p else 0.62, 0.3)
-    fuerza = 0.75 + 0.06 * p
+    fuerza = 0.75 + 0.06 * min(p, 4)
     golpe(BOMBO, t, 0.62 * fuerza, 0, 0.92, 0.45)
     golpe(MARCO, t, 0.5 * fuerza, 0.1, 0.85)
     golpe(MARCO, t + L / 2, 0.42 * fuerza, 0.1, 0.9)
@@ -189,9 +191,10 @@ for k in range(n1):
         for j in (4, 4.5, 5, 5.5):
             golpe(MARCO, t + j * L / 6, 0.2 + 0.05 * j, 0.1, 0.92)
     if k % 4 == 0:
-        cuerda(t, 4 * L, 50, 0.27, 0.25)
+        largo = min(4 * L, 12 + n1 * L - t)
+        cuerda(t, largo, 50, 0.27, 0.25)
         q = CANTO[p % 5]
-        if q:
+        if q and largo > 3 * L:
             f, t0 = frase(q[1], t, L)
             if q[0] != "flauta":
                 sopla(ARCO, f, t0, 0.62, -0.05, 12)
@@ -206,33 +209,34 @@ r = REDOBLE[: int(3 * sr)]
 pon(r * (np.linspace(0, 1, len(r)) ** 2)[:, None], SEG - len(r) / sr, 0.8, 0, 0.4)
 # Segunda parte: danza de tambores, bordón rasgueado y arco con fuerza.
 C = 3.25
-CANTO2 = ["a", "b", "c", "d", "c", "b"]
+CANTO2 = ["a", "b", "c", "d", "c", "b", "a", "e", "f", "e", "c", "b"]
 n2 = int((DUR - 5 - SEG) / C)
 for k in range(n2):
     t, p, x = SEG + k * C, k // 4, C / 12
     g = 0.95 if t < FIN else 0.7
+    calma = any(a <= t + 0.5 < b for a, b in c.get("calma", []))  # tramo tenso: casi sin tambores
     for j, a, b in ((0, BOMBO, 0.62), (0, MARCO, 0.55), (2, MARCO_S, 0.26), (3, MARCO, 0.4), (4, MARCO_S, 0.24), (6, BOMBO, 0.5), (6, MARCO, 0.5), (8, MARCO_S, 0.28), (9, MARCO, 0.42), (10, MARCO, 0.3), (11, MARCO_S, 0.26)):
-        if j in (0, 6) or rng.random() > 0.12:
+        if (j in (0, 6) or rng.random() > 0.12) and not (calma and j not in (0, 6)):
             golpe(a, t + j * x, b * g, 0.05, 0.9)
-    for j in (3, 9):
+    for j in () if calma else (3, 9):
         golpe(MARCO_A, t + j * x, 0.2 * g, -0.45)
         golpe(SEMILLAS, t + j * x, 0.14 * g, 0.5)
-    if k % 4 == 3:
+    if k % 4 == 3 and not calma:
         for j in np.arange(8, 12, 0.5):
             golpe(MARCO_A if j % 1 else MARCO, t + j * x, (0.1 + 0.03 * j) * g, -0.2)
-    for j in (0, 3, 5, 6, 9, 11):  # rasgueo irregular
+    for j in () if calma else (0, 3, 5, 6, 9, 11):  # rasgueo irregular
         if j in (0, 6) or rng.random() > 0.25:
             for z, m in enumerate((50, 57, 62) if j % 2 == 0 or j == 3 else (62, 57)):
                 pulsa(BORDON, m, t + j * x + z * 0.014, 0.16 * (1.3 if j in (0, 6) else 0.8) * g, 0.35, 1.6)
     if k % 4 == 0:
         largo = min(4 * C, DUR - 4 - t)
         cuerda(t, largo, 50, 0.27, 0.25)
-        f, t0 = frase(CANTO2[p % 6], t, C)
+        f, t0 = frase(CANTO2[p % 12], t, C)
         f = [q for q in f if q[0] < largo - 0.5]
         sopla(ARCO, f, t0, 0.8 * g, -0.08, 12)
         if p % 2:
             sopla(FLAUTA, f, t0 + 0.02, 0.36, 0.35, 0, 0.05, 0.05, 0.7)
-    if p % 2 == 0:
+    if p % 2 == 0 or calma:
         arpa(t, C, (0, 1, 2, 3)[k % 4], 0.3, 0.45)
 # Final.
 T = SEG + n2 * C
@@ -250,6 +254,9 @@ for r in c["rondas"]:
     for j in range(n):
         golpe(MADERA, r["T"] - n + j, 0.34 if j < n - 1 else 0.48, 0, 1.0, 0.3)
     t = r["T"] + 0.7
+    if r.get("no"):  # la piedra duerme: golpe sordo y nada más
+        golpe(MARCO_S, t, 0.6, 0, 0.62, 0.6)
+        continue
     golpe(BOMBO, t, 0.95, 0, 0.85, 0.6)
     golpe(YUNQUE, t, 0.13, 0.2, 0.8, 0.8)
     for j, m in enumerate((50, 57, 62, 69, 74)):
