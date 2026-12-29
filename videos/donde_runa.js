@@ -1,5 +1,6 @@
 // Video horizontal «¿Dónde está la runa?»: 12 rondas; en cada una, una runa se esconde en una de tres piedras.
-// Uso: node videos/donde_runa.js [--resultados 2,1,3,...] [--marca "@refugioarcano"] [--fotos carpeta] [--audio salida.wav] [--musica nordica|epica|misterio]
+// Uso: node videos/donde_runa.js [--resultados 2,1,3,...] [--marca "@refugioarcano"] [--fotos carpeta] [--audio salida.wav] [--musica nordica|epica|misterio|vikinga]
+// La música «vikinga» usa grabaciones reales: añade --vcsl con la carpeta de https://github.com/sgossner/VCSL (CC0).
 // Las respuestas se sortean: es un juego de azar, y así se dice al final.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -17,8 +18,8 @@ const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
 const FOTOS = valor('--fotos'),
   MUSICA = valor('--musica') || 'nordica';
-if (!['nordica', 'epica', 'misterio'].includes(MUSICA))
-  throw new Error('--musica: nordica, epica o misterio');
+if (!['nordica', 'epica', 'misterio', 'vikinga'].includes(MUSICA))
+  throw new Error('--musica: nordica, epica, misterio o vikinga');
 
 // Nombre reconstruido, significado habitual y trazo de cada runa.
 const LISTA = [
@@ -358,7 +359,9 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
     fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
     const wav = path.join(tmp, 'v.wav'),
       destino = path.join(SALIDA, 'donde-esta-la-runa.mp4');
-    const guion = MUSICA === 'nordica' ? ['musica_runas.py'] : ['musica_estilos.py', MUSICA];
+    const guion = { nordica: ['musica_runas.py'], vikinga: ['musica_vikinga.py', valor('--vcsl')] }[
+      MUSICA
+    ] || ['musica_estilos.py', MUSICA];
     execFileSync(
       'python3',
       [path.join(__dirname, guion[0]), path.join(tmp, 'e.json'), wav, ...guion.slice(1)],
