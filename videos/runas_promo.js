@@ -1,5 +1,6 @@
 // Corto vertical que promociona «¿Dónde está la runa?» y «La regla de las runas».
-// Uso: node videos/runas_promo.js --vcsl carpeta [--resultado 1|2|3] [--fotos carpeta] [--audio salida.wav]
+// Con --redes sale la versión para Instagram y TikTok: todo más a la izquierda y otro final.
+// Uso: node videos/runas_promo.js --vcsl carpeta [--redes] [--resultado 1|2|3] [--fotos carpeta] [--audio salida.wav]
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const { randomInt } = require('crypto');
@@ -14,6 +15,7 @@ const { FPS, RAIZ, SALIDA, CODEC, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
+const REDES = args.includes('--redes');
 const RES = valor('--resultado') ? valor('--resultado') - 1 : randomInt(3);
 if (![0, 1, 2].includes(RES)) throw new Error('--resultado: 1, 2 o 3');
 
@@ -86,26 +88,29 @@ function escena(D, TEMA) {
   );
   tema.luz(buscada, 1);
   const piedras = D.TRAZOS.map((r, j) => {
-    const d = crear('piedra', '', `left:${-10 + j * 340}px`),
+    const d = crear('piedra', '', `left:${D.REDES ? j * 300 : -10 + j * 340}px`),
       f = [1, 0, 2][j];
     return {
       d,
       a: crear('cara', tema.piedra(f, `<g transform="translate(0 -2) scale(.6)">${D.SELLO}</g>`), '', d),
       b: crear('cara', tema.piedra(f, `<g transform="scale(1.75)"><path class="r" d="${r}"/></g>`), '', d),
-      n: crear('num', j + 1, `left:${100 + j * 340}px`),
+      n: crear('num', j + 1, `left:${D.REDES ? 90 + j * 300 : 100 + j * 340}px`),
     };
   });
   const cuenta = crear('cuenta');
   const sellos = D.SELLOS.map((e, i) => {
-    const css = `left:${70 + (i % 2) * 480}px;top:${500 + (i > 1) * 460}px`;
+    const css = D.REDES
+      ? `left:${45 + (i % 2) * 450}px;top:${500 + (i > 1) * 450}px`
+      : `left:${70 + (i % 2) * 480}px;top:${500 + (i > 1) * 460}px`;
     return { e, d: crear('sello', tema.sello(e), css) };
   });
   const cierre = crear('cierre'),
     logo = crear('logo-c', D.LOGO, '', cierre),
     lineas = ['¿Dónde está la runa?', 'La regla de las runas'].map((x, i) =>
-      crear('video', x, `top:${1050 + i * 118}px`, cierre),
+      crear('video', x, `top:${(D.REDES ? 975 : 1050) + i * 118}px`, cierre),
     ),
-    boton = crear('boton', 'Videos completos en el canal', '', cierre);
+    boton = crear('boton', D.REDES ? 'Búscame en YouTube' : 'Videos completos en el canal', '', cierre),
+    canal = crear('canal', D.REDES ? '@RefugioArcano6' : '', '', cierre);
   const marca = crear('marca-r', D.EMBLEMA);
   marca.append(D.MARCA);
 
@@ -155,6 +160,7 @@ function escena(D, TEMA) {
     });
     const b = s3((t - H.fin - 1.5) / 0.5);
     boton.style.opacity = b;
+    canal.style.opacity = s3((t - H.fin - 1.9) / 0.5);
     boton.style.transform = `scale(${0.88 + 0.12 * b + 0.02 * Math.sin((t - H.fin) * 4) * b})`;
     marca.style.opacity = 1 - c;
     const abre = Math.max(
@@ -191,10 +197,26 @@ ${cssLogo}
 .video{position:absolute;left:170px;width:740px;height:98px;border:2px solid #c98a62aa;border-radius:24px;background:#17171ae6;text-align:center;font:600 44px/94px Qu}
 .cierre .boton{position:absolute;left:150px;width:780px;top:1300px;height:116px;border-radius:58px;background:#d98c5c;color:#17110d;font:700 47px/112px Qu;text-align:center}
 .marca-r{position:absolute;left:0;width:1080px;top:150px;display:flex;justify-content:center;align-items:center;gap:14px;font:600 36px/1 Qu}
-.marca-r svg{width:62px;height:62px}`;
+.marca-r svg{width:62px;height:62px}
+${
+  REDES
+    ? `.texto{left:-10px}
+.buscada{left:270px}
+.piedra{width:380px;height:380px;top:650px}
+.num{top:1040px}
+.cuenta{left:400px}
+.sello{width:440px;height:440px}
+.logo-c{left:120px;top:205px}
+.video{left:120px}
+.cierre .boton{left:100px;top:1225px;font-size:54px}
+.canal{position:absolute;left:0;width:980px;top:1358px;text-align:center;font:700 60px/1.2 Qu;text-shadow:0 3px 10px #000}
+.marca-r{left:-50px}`
+    : ''
+}`;
 const datos = {
   H,
   RES,
+  REDES,
   TRAZOS,
   BUSCADA,
   SELLOS,
@@ -240,7 +262,7 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
     ];
     fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'corto-runas.mp4');
+      destino = path.join(SALIDA, REDES ? 'runas-instagram-tiktok.mp4' : 'corto-runas.mp4');
     const guion = [path.join(__dirname, 'musica_vikinga.py'), path.join(tmp, 'e.json'), wav, valor('--vcsl')];
     execFileSync('python3', guion, { stdio: 'inherit' });
     if (valor('--audio')) return fs.copyFileSync(wav, valor('--audio'));
