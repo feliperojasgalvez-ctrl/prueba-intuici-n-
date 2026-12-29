@@ -1,5 +1,6 @@
 // Video horizontal «¿Dónde está la runa?»: 12 rondas; en cada una, una runa se esconde en una de tres piedras.
-// Uso: node videos/donde_runa.js [--resultados 2,1,3,...] [--marca "@refugioarcano"] [--fotos carpeta] [--audio salida.wav] [--musica nordica|epica|misterio|vikinga]
+// Con --vertical sale la versión para TikTok (1080 × 1920), lejos de los botones y la descripción.
+// Uso: node videos/donde_runa.js [--vertical] [--resultados 2,1,3,...] [--marca "@refugioarcano"] [--fotos carpeta] [--audio salida.wav] [--musica nordica|epica|misterio|vikinga]
 // La música «vikinga» usa grabaciones reales: añade --vcsl con la carpeta de https://github.com/sgossner/VCSL (CC0).
 // Las respuestas se sortean: es un juego de azar, y así se dice al final.
 const { chromium } = require('playwright');
@@ -16,6 +17,7 @@ const { FPS, RAIZ, SALIDA, CODEC, capturar } = require('./captura');
 
 const args = process.argv.slice(2),
   valor = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] || '' : '');
+const VERTICAL = args.includes('--vertical');
 const FOTOS = valor('--fotos'),
   MUSICA = valor('--musica') || 'nordica';
 if (!['nordica', 'epica', 'misterio', 'vikinga'].includes(MUSICA))
@@ -95,9 +97,10 @@ function escena(D, TEMA) {
     'defs',
     '<svg><defs><linearGradient id="cobre" gradientUnits="userSpaceOnUse" x1="230" y1="150" x2="630" y2="570"><stop offset="0" stop-color="#f6cfae"/><stop offset=".45" stop-color="#b06a3a"/><stop offset=".6" stop-color="#eab087"/><stop offset="1" stop-color="#96542a"/></linearGradient></defs></svg>',
   );
+  if (D.VERTICAL) crear('paisaje').append(...document.querySelectorAll('.fondo-r,.fuego'));
   const velo = crear('velo');
-  const texto = (html, a, b, css) => {
-    const d = crear('texto', html, css);
+  const texto = (html, a, b, css, vertical) => {
+    const d = crear('texto', html, D.VERTICAL ? css + ';' + vertical : css);
     return (t) => {
       const o = entre(t, a, b);
       d.style.visibility = o ? '' : 'hidden';
@@ -107,28 +110,61 @@ function escena(D, TEMA) {
   };
   const SUB = 'font:500 48px/1.4 Qu;color:#f0dfd0';
   const partes = [
-    texto('¿Dónde está la runa?', 0.2, H.reglas - 0.1, 'top:380px;font:500 146px/1.1 Fr'),
-    texto('Tres piedras. Solo una la esconde.', 1, H.reglas - 0.1, 'top:580px;' + SUB),
+    texto(
+      '¿Dónde está la runa?',
+      0.2,
+      H.reglas - 0.1,
+      'top:380px;font:500 146px/1.1 Fr',
+      'top:560px;font-size:150px',
+    ),
+    texto(
+      'Tres piedras. Solo una la esconde.',
+      1,
+      H.reglas - 0.1,
+      'top:580px;' + SUB,
+      'top:930px;font-size:46px',
+    ),
     texto(
       'Mira la runa y siente<br>dónde se esconde',
       H.reglas,
       H.parte1 - 0.1,
       'top:310px;font:500 100px/1.16 Fr',
+      'top:540px;font-size:96px',
     ),
     texto(
       'Elige antes de que acabe la cuenta y suma tus aciertos',
       H.reglas + 1.2,
       H.parte1 - 0.1,
       'top:590px;' + SUB,
+      'top:830px;font-size:46px',
     ),
-    texto('Ahora, más rápido', H.pausa, H.parte2 - 0.1, 'top:350px;font:500 124px/1.12 Fr'),
-    texto('Solo 3 segundos para elegir. No lo pienses.', H.pausa + 0.9, H.parte2 - 0.1, 'top:545px;' + SUB),
-    texto('¿Cuántas encontraste?', H.resultado, H.cierre - 0.2, 'top:100px;font:500 92px/1.15 Fr'),
+    texto(
+      'Ahora, más rápido',
+      H.pausa,
+      H.parte2 - 0.1,
+      'top:350px;font:500 124px/1.12 Fr',
+      'top:560px;font-size:132px',
+    ),
+    texto(
+      'Solo 3 segundos para elegir. No lo pienses.',
+      H.pausa + 0.9,
+      H.parte2 - 0.1,
+      'top:545px;' + SUB,
+      'top:880px;font-size:46px',
+    ),
+    texto(
+      '¿Cuántas encontraste?',
+      H.resultado,
+      H.cierre - 0.2,
+      'top:100px;font:500 92px/1.15 Fr',
+      'top:270px;font-size:100px',
+    ),
     texto(
       'Es un juego de azar: lo normal son 4 de 12',
       H.resultado + 4.6,
       H.cierre - 0.2,
       'top:935px;font:500 42px/1.4 Qu;color:#f0dfd0',
+      'top:1310px;font-size:40px',
     ),
   ];
   const filas = [
@@ -136,9 +172,12 @@ function escena(D, TEMA) {
     ['3 a 5', 'Lo más habitual al azar'],
     ['6 o 7', '¡Qué buena racha!'],
     ['8 o más', 'Muy poco frecuente: unas 2 de cada 100'],
-  ].map(([a, b], i) => crear('fila', `<b>${a}</b><span>${b}</span>`, `top:${255 + i * 164}px`));
+  ].map(([a, b], i) =>
+    crear('fila', `<b>${a}</b><span>${b}</span>`, `top:${D.VERTICAL ? 520 + i * 180 : 255 + i * 164}px`),
+  );
 
-  const X = [480, 960, 1440];
+  const X = D.VERTICAL ? [190, 490, 790] : [480, 960, 1440],
+    ANCHO = D.VERTICAL ? 380 : 500;
   const juegos = RONDAS.map((fila, i) => {
     const caja = crear('juego'),
       grande = crear('busca', `<svg viewBox="-110 -110 220 220">${trazo(i)}</svg>`, '', caja),
@@ -146,7 +185,7 @@ function escena(D, TEMA) {
       pregunta = crear('pregunta', `¿Dónde está ${LISTA[i][0]}?`, '', caja);
     const piedras = fila.map((n, j) => {
       const forma = (i * 3 + j * 2 + (j > 1 ? 1 : 0)) % 4,
-        d = crear('piedra', '', `left:${X[j] - 250}px`, caja),
+        d = crear('piedra', '', `left:${X[j] - ANCHO / 2}px`, caja),
         a = crear(
           'cara',
           tema.piedra(forma, `<g transform="translate(0 -2) scale(.6)">${D.SELLO}</g>`),
@@ -164,7 +203,12 @@ function escena(D, TEMA) {
     cuenta = crear('cuenta'),
     puntos = crear('puntos', '<i></i>'.repeat(LISTA.length));
   const logo = crear('logo-c', D.LOGO),
-    suscribe = crear('suscribe', 'Suscríbete para más desafíos'),
+    suscribe = crear(
+      'suscribe',
+      D.VERTICAL
+        ? '¿Cuántas encontraste?<br><b>Sígueme para más desafíos</b>'
+        : 'Suscríbete para más desafíos',
+    ),
     marca = crear('marca-r', D.EMBLEMA);
   marca.append(D.MARCA);
 
@@ -186,7 +230,7 @@ function escena(D, TEMA) {
       cab.textContent = `Ronda ${i + 1} de ${LISTA.length}`;
       // La runa buscada se presenta en grande y sube junto a la pregunta.
       g.grande.style.opacity = s3((x - 0.1) / 0.5) * (1 - s3((z + 0.1) / 0.25));
-      g.grande.style.transform = `translateY(${-172 * va}px) scale(${(0.92 + 0.08 * sale(x / 0.6)) * (1 - 0.58 * va)})`;
+      g.grande.style.transform = `translateY(${(D.VERTICAL ? -225 : -172) * va}px) scale(${(0.92 + 0.08 * sale(x / 0.6)) * (1 - 0.58 * va)})`;
       tema.luz(g.grande, s3((x - 0.3) / 0.6));
       g.nombre.style.opacity = s3((x - 0.45) / 0.45) * (1 - s3((x - r.busca + 0.55) / 0.3));
       g.pregunta.style.opacity = s3((x - r.busca) / 0.4) * (1 - s3((z + 0.1) / 0.25));
@@ -225,7 +269,8 @@ function escena(D, TEMA) {
     [...puntos.children].forEach((p, n) => (p.className = n < hechas ? 'si' : ''));
     if (t >= H.cierre) abre = 0.12 + 0.88 * s3((t - H.cierre) / 1.6);
     const mov = s3((t - H.cierre + 0.4) / 0.5);
-    tema.pinta(t, abre, -440 * mov, [130, 1790 - 890 * mov]);
+    if (D.VERTICAL) tema.pinta(t, abre, 0, [656, 1264]);
+    else tema.pinta(t, abre, -440 * mov, [130, 1790 - 890 * mov]);
     velo.style.opacity =
       0.72 *
       Math.max(
@@ -281,8 +326,33 @@ ${cssLogo}
 .marca-r{position:absolute;left:52px;top:36px;display:flex;align-items:center;gap:14px;font:600 32px/1 Qu}
 .marca-r svg{width:58px;height:58px}
 ${runas.css}
-.lema{top:96px}`;
+.lema{top:96px}
+${
+  VERTICAL
+    ? `body{width:1080px;height:1920px;background:radial-gradient(ellipse 900px 1000px at 50% 42%,#4a423d 0,#242224 48%,#0b0b0d 100%)}
+.sello{opacity:0!important}
+.paisaje{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(-756px,312px) scale(1.35)}
+.velo,.juego{width:1080px;height:1920px}
+.texto{left:40px;width:900px}
+.texto,.fila span{text-wrap:balance}
+.marca-r{left:0;width:980px;top:136px;justify-content:center;font-size:36px}
+.cab{width:980px;top:216px;font-size:38px}
+.pregunta{width:980px;top:272px;font-size:88px}
+.lema{width:980px;top:290px;font-size:112px}
+.busca{left:290px;top:565px}
+.nombre{width:980px;top:1000px}
+.piedra{top:650px;width:380px;height:380px}
+.num{top:1040px;font-size:84px}
+.cuenta{left:400px;top:1210px;width:180px;height:180px;font-size:108px;line-height:162px}
+.puntos{width:980px;top:1436px}
+.fila{left:60px;width:860px;height:152px;padding:0 40px;font-size:40px}
+.fila b{width:240px;font-size:54px}
+.logo-c{left:120px;top:330px}
+.suscribe{left:40px;width:900px;top:1110px;font-size:50px;line-height:1.5}`
+    : ''
+}`;
 const datos = {
+  VERTICAL,
   LISTA,
   RONDAS,
   RES,
@@ -300,7 +370,7 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
 (async () => {
   console.log('Respuestas', RES.map((x) => x + 1).join(','), '· dura', DURA, JSON.stringify(H));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'donde-')),
-    VISTA = { width: 1920, height: 1080 };
+    VISTA = VERTICAL ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 };
   const nav = await chromium.launch();
   try {
     const html = path.join(tmp, 'v.html');
@@ -358,7 +428,7 @@ const pagina = `<!DOCTYPE html><meta charset="utf-8"><style>${css}</style><body>
     }));
     fs.writeFileSync(path.join(tmp, 'e.json'), JSON.stringify(eventos));
     const wav = path.join(tmp, 'v.wav'),
-      destino = path.join(SALIDA, 'donde-esta-la-runa.mp4');
+      destino = path.join(SALIDA, VERTICAL ? 'donde-esta-la-runa-tiktok.mp4' : 'donde-esta-la-runa.mp4');
     const guion = { nordica: ['musica_runas.py'], vikinga: ['musica_vikinga.py', valor('--vcsl')] }[
       MUSICA
     ] || ['musica_estilos.py', MUSICA];
