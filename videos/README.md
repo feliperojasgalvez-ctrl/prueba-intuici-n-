@@ -164,3 +164,5 @@ Con `--tema runas` el juego usa piedras rúnicas y otra regla (el fuego va antes
 `node videos/runas_promo.js --vcsl carpeta` crea el corto vertical que promociona los dos videos de runas. Con `--redes` sale la versión para Instagram y TikTok.
 
 `node videos/destacados.js carpeta` crea las portadas de las historias destacadas de Instagram.
+
+La letra de la marca es Cinzel (títulos) con Marcellus (textos). Está en `letras/`, con su licencia libre OFL.
