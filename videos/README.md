@@ -166,3 +166,7 @@ Con `--tema runas` el juego usa piedras rúnicas y otra regla (el fuego va antes
 `node videos/destacados.js carpeta` crea las portadas de las historias destacadas de Instagram.
 
 La letra de la marca es Cinzel (títulos) con Marcellus (textos). Está en `letras/`, con su licencia libre OFL.
+
+## Anuncio de la página del arcano
+
+`node videos/arcano_promo.js --web . --cartas carpeta --vcsl carpeta` crea un Reel de 18 segundos con capturas reales de `arcano.html`. Con `--historia` deja sitio para el sticker de enlace. `--cartas` necesita `00.jpg` a `21.jpg`, y `--web`, la carpeta que contiene `arcano.html`. La música sale de `musica_arcano.py`, con grabaciones de VCSL.
