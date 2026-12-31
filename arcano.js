@@ -1,5 +1,20 @@
 {
   const $ = (i) => document.getElementById(i);
+  // Contador anónimo (GoatCounter): solo envía el nombre de la acción, nunca la fecha ni el arcano.
+  const enviados = [];
+  const cuenta = (accion) => {
+    if (['localhost', '127.0.0.1', ''].includes(location.hostname)) return;
+    const q = new URLSearchParams({ p: accion || '/arcano', rnd: Math.random().toString(36).slice(2) });
+    if (accion) q.set('e', 'true');
+    else q.set('r', document.referrer);
+    const i = new Image();
+    i.src = 'https://refugioarcano.goatcounter.com/count?' + q;
+    enviados.push(i);
+  };
+  cuenta();
+  document
+    .querySelectorAll('[data-cuenta]')
+    .forEach((a) => a.addEventListener('click', () => cuenta('boton-' + a.dataset.cuenta)));
   const MESES =
     'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
   // Número romano, nombre, tema, texto y pregunta. El Loco es el 0 y corresponde al 22.
@@ -213,6 +228,7 @@
     const { n, pasos } = calcula(dia, mes, anio),
       [romano, nombre, tema, texto, pregunta] = ARCANOS[n];
     ultimo = { n, anio };
+    cuenta('sacar-arcano');
     $('r-anio').textContent = `Tu arcano de ${anio}`;
     $('r-carta').src = foto(n);
     $('r-carta').alt = `Carta ${nombre}, del tarot Rider-Waite`;
@@ -333,6 +349,7 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       }
+      cuenta('guardar-imagen');
       $('aviso').textContent = 'Listo. Etiqueta a @refugioarcano si la publicas.';
     } catch (x) {
       $('aviso').textContent =
