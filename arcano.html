@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Solo se permite código, fuentes e imágenes de este sitio, y ninguna conexión externa. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#121214" />
+    <title>¿Cuál es tu arcano del año? · Refugio Arcano</title>
+    <meta
+      name="description"
+      content="Escribe tu día y mes de nacimiento y descubre qué arcano mayor del tarot te acompaña este año."
+    />
+    <meta property="og:title" content="¿Cuál es tu arcano del año?" />
+    <meta property="og:description" content="Descúbrelo con tu fecha de nacimiento." />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://feliperojasgalvez-ctrl.github.io/prueba-intuici-n-/arcano.html"
+    />
+    <meta
+      property="og:image"
+      content="https://feliperojasgalvez-ctrl.github.io/prueba-intuici-n-/arcanos/portada.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="arcanos/icono.png" />
+    <style>
+      @font-face {
+        font-family: Cinzel;
+        font-display: swap;
+        src: url(fuentes/cinzel.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: Marcellus;
+        font-display: swap;
+        src: url(fuentes/marcellus.woff2) format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        min-height: 100vh;
+        padding: 28px 18px 48px;
+        background: #121214 radial-gradient(ellipse 900px 760px at 50% 260px, #3b2a20, #1d1b1d 60%, #121214)
+          no-repeat;
+        color: #f6e9de;
+        font:
+          19px/1.5 Marcellus,
+          Georgia,
+          serif;
+      }
+      main {
+        max-width: 640px;
+        margin: auto;
+        text-align: center;
+      }
+      .logo {
+        width: 210px;
+        height: auto;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Cinzel, Georgia, serif;
+        font-weight: 600;
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+      h1 {
+        margin: 26px 0 10px;
+        font-size: clamp(30px, 8vw, 46px);
+        color: #fff;
+      }
+      .panel {
+        margin-top: 26px;
+        padding: 24px 20px;
+        border: 1px solid #c98a6277;
+        border-radius: 18px;
+        background: #17171add;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.7fr;
+        gap: 16px;
+        text-align: left;
+      }
+      label {
+        display: block;
+        color: #eab087;
+      }
+      select,
+      input {
+        width: 100%;
+        height: 52px;
+        margin-top: 5px;
+        padding: 0 12px;
+        border: 1px solid #8d6a54;
+        border-radius: 10px;
+        background: #232225;
+        color: #fff;
+        font: inherit;
+      }
+      .ancho {
+        grid-column: 1/-1;
+      }
+      small {
+        color: #c9bdb4;
+        font-size: 16px;
+      }
+      button,
+      .boton {
+        display: inline-block;
+        width: 100%;
+        min-height: 54px;
+        padding: 12px 18px;
+        border: 1px solid #eab087;
+        border-radius: 27px;
+        background: none;
+        color: #ffdcc2;
+        font:
+          600 18px/1.3 Cinzel,
+          Georgia,
+          serif;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .fuerte {
+        margin-top: 22px;
+        border: 0;
+        background: linear-gradient(100deg, #f3bd96, #cf8450);
+        color: #1c120b;
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      #error {
+        margin-top: 14px;
+        color: #ffb3a1;
+      }
+      .etiqueta {
+        color: #eab087;
+        font-size: 20px;
+      }
+      .carta {
+        display: block;
+        width: min(270px, 70vw);
+        height: auto;
+        margin: 18px auto 20px;
+        border: 6px solid #f4e9d8;
+        border-radius: 14px;
+        box-shadow:
+          0 0 0 2px #c98a62,
+          0 0 60px #f08a4066;
+      }
+      .sale {
+        animation: gira 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      @keyframes gira {
+        from {
+          transform: perspective(900px) rotateY(100deg);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sale {
+          animation: none;
+        }
+      }
+      h2 {
+        font-size: clamp(27px, 7vw, 38px);
+        color: #fff;
+      }
+      h2:focus {
+        outline: 0;
+      }
+      .tema {
+        margin: 6px 0 14px;
+        color: #eab087;
+        font-size: 21px;
+      }
+      .pregunta {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #c98a6255;
+        color: #fff;
+        font-size: 21px;
+      }
+      .cuenta {
+        margin-top: 18px;
+        color: #c9bdb4;
+        font-size: 17px;
+      }
+      .acciones {
+        display: grid;
+        gap: 12px;
+        margin-top: 22px;
+      }
+      .nacer {
+        display: grid;
+        grid-template-columns: 104px 1fr;
+        gap: 18px;
+        align-items: center;
+        text-align: left;
+      }
+      .nacer img {
+        width: 104px;
+        height: auto;
+        border: 3px solid #f4e9d8;
+        border-radius: 8px;
+      }
+      .nacer h3 {
+        margin: 2px 0 4px;
+        font-size: 23px;
+        color: #fff;
+      }
+      details {
+        margin-top: 26px;
+        text-align: left;
+      }
+      summary {
+        color: #eab087;
+        cursor: pointer;
+      }
+      details p {
+        margin-top: 10px;
+      }
+      footer {
+        margin-top: 34px;
+        color: #c9bdb4;
+        font-size: 16px;
+      }
+      footer p + p {
+        margin-top: 10px;
+      }
+      a {
+        color: #ffc9a0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img class="logo" src="logo.webp" alt="Refugio Arcano" width="560" height="137" />
+      <h1>¿Cuál es tu arcano del año?</h1>
+      <p>Descubre qué carta del tarot te acompaña según tu fecha de nacimiento.</p>
+
+      <form id="datos" class="panel" novalidate>
+        <fieldset>
+          <label>Día<select id="dia"></select></label>
+          <label>Mes<select id="mes"></select></label>
+          <label class="ancho">Año que quieres consultar<select id="anio"></select></label>
+          <label class="ancho"
+            >Año en que naciste <small>(opcional, para ver también tu arcano de nacimiento)</small
+            ><input
+              id="nacimiento"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="Ejemplo: 1990"
+          /></label>
+        </fieldset>
+        <p id="error" role="alert" hidden></p>
+        <button class="fuerte" type="submit">Descubrir mi arcano</button>
+      </form>
+
+      <section id="resultado" hidden>
+        <div class="panel">
+          <p class="etiqueta" id="r-anio"></p>
+          <img class="carta" id="r-carta" alt="" width="560" height="960" />
+          <h2 id="r-nombre" tabindex="-1"></h2>
+          <p class="tema" id="r-tema"></p>
+          <p id="r-texto"></p>
+          <p class="pregunta" id="r-pregunta"></p>
+          <p class="cuenta" id="r-cuenta"></p>
+          <div class="acciones">
+            <button class="fuerte" id="imagen" type="button">Guardar imagen para mi historia</button>
+            <button id="otra" type="button">Probar otra fecha</button>
+          </div>
+          <p id="aviso" role="status"></p>
+        </div>
+        <div class="panel nacer" id="nacer" hidden>
+          <img id="n-carta" alt="" width="560" height="960" />
+          <div>
+            <p class="etiqueta">Tu arcano de nacimiento</p>
+            <h3 id="n-nombre"></h3>
+            <p id="n-tema"></p>
+            <small id="n-cuenta"></small>
+          </div>
+        </div>
+      </section>
+
+      <details>
+        <summary>¿Cómo se calcula?</summary>
+        <p>
+          Se suman tu día y tu mes de nacimiento con el año que consultas. Después se suman las cifras del
+          resultado hasta obtener un número del 1 al 22. El 22 corresponde a El Loco.
+        </p>
+        <p>
+          Hay otras formas de sumar, y algunos mazos, como el de Marsella, intercambian La Fuerza y La
+          Justicia. Aquí se usa el orden del tarot Rider-Waite.
+        </p>
+      </details>
+
+      <footer>
+        <p>Es una tradición simbólica para reflexionar. No predice el futuro.</p>
+        <p>Tu fecha no se guarda ni se envía: todo ocurre en tu dispositivo.</p>
+        <p>
+          <a href="https://www.instagram.com/refugioarcano/">Instagram</a> ·
+          <a href="https://www.youtube.com/@RefugioArcano6">YouTube</a> ·
+          <a href="index.html">Juego de intuición</a>
+        </p>
+        <p>Cartas: Rider-Waite, ilustradas por Pamela Colman Smith (1909), de dominio público.</p>
+      </footer>
+    </main>
+    <script src="arcano.js"></script>
+  </body>
+</html>
