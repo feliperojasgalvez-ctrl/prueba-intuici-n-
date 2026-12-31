@@ -159,6 +159,14 @@
       '¿Qué logro todavía no has celebrado?',
     ],
   ];
+  const TITULOS = [
+    'Qué muestra la carta',
+    'Tu año con este arcano',
+    'Amor y vínculos',
+    'Trabajo y proyectos',
+    'El desafío',
+    'Un consejo práctico',
+  ];
   const cifras = (n) => [...String(n)].reduce((a, c) => a + +c, 0);
   // Devuelve el arcano (0 a 21) y los pasos del cálculo.
   const calcula = (dia, mes, anio) => {
@@ -218,6 +226,15 @@
     $('r-nombre').textContent = `${romano} · ${nombre}`;
     $('r-tema').textContent = tema;
     $('r-texto').textContent = texto;
+    $('r-lectura').replaceChildren(
+      ...TITULOS.flatMap((t, i) => {
+        const h = document.createElement('h3'),
+          p = document.createElement('p');
+        h.textContent = t;
+        p.textContent = LECTURAS[n][i];
+        return [h, p];
+      }),
+    );
     $('r-pregunta').textContent = pregunta;
     $('r-cuenta').textContent = pasos;
     $('aviso').textContent = '';
@@ -229,6 +246,7 @@
       $('n-nombre').textContent = `${ARCANOS[b.n][0]} · ${ARCANOS[b.n][1]}`;
       $('n-tema').textContent = `${ARCANOS[b.n][2]}. No cambia nunca.`;
       $('n-cuenta').textContent = b.pasos;
+      $('n-texto').textContent = LECTURAS[b.n][6];
     }
     $('resultado').hidden = false;
     $('r-carta').classList.remove('sale');
