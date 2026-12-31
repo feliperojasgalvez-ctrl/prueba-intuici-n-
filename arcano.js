@@ -159,14 +159,7 @@
       '¿Qué logro todavía no has celebrado?',
     ],
   ];
-  const TITULOS = [
-    'Qué muestra la carta',
-    'Tu año con este arcano',
-    'Amor y vínculos',
-    'Trabajo y proyectos',
-    'El desafío',
-    'Un consejo práctico',
-  ];
+  const crea = (etiqueta, texto) => Object.assign(document.createElement(etiqueta), { textContent: texto });
   const cifras = (n) => [...String(n)].reduce((a, c) => a + +c, 0);
   // Devuelve el arcano (0 a 21) y los pasos del cálculo.
   const calcula = (dia, mes, anio) => {
@@ -226,14 +219,26 @@
     $('r-nombre').textContent = `${romano} · ${nombre}`;
     $('r-tema').textContent = tema;
     $('r-texto').textContent = texto;
+    const [carta, tuAnio, amor, trabajo, desafio, consejo] = LECTURAS[n],
+      [claves, inicio, mitad, cierre, bienestar, frase] = EXTRAS[n];
+    $('r-claves').textContent = claves;
+    $('r-frase').textContent = `«${frase}»`;
     $('r-lectura').replaceChildren(
-      ...TITULOS.flatMap((t, i) => {
-        const h = document.createElement('h3'),
-          p = document.createElement('p');
-        h.textContent = t;
-        p.textContent = LECTURAS[n][i];
-        return [h, p];
-      }),
+      ...[
+        ['Qué muestra la carta', carta],
+        [`Tu ${anio} con este arcano`, tuAnio],
+        [
+          'El año por etapas',
+          `Primeros meses. ${inicio}`,
+          `Mitad de año. ${mitad}`,
+          `Cierre del año. ${cierre}`,
+        ],
+        ['Amor y vínculos', amor],
+        ['Trabajo y proyectos', trabajo],
+        ['Bienestar', bienestar],
+        ['El desafío', desafio],
+        ['Un consejo práctico', consejo],
+      ].flatMap(([titulo, ...parrafos]) => [crea('h3', titulo), ...parrafos.map((t) => crea('p', t))]),
     );
     $('r-pregunta').textContent = pregunta;
     $('r-cuenta').textContent = pasos;

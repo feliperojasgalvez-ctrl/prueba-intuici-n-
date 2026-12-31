@@ -193,6 +193,14 @@
         margin-top: 20px;
         text-align: left;
       }
+      .claves {
+        margin-bottom: 14px;
+        color: #c9bdb4;
+        font-size: 17px;
+      }
+      .lectura p + p {
+        margin-top: 8px;
+      }
       .lectura h3 {
         margin: 24px 0 6px;
         color: #eab087;
@@ -288,8 +296,12 @@
           <img class="carta" id="r-carta" alt="" width="560" height="960" />
           <h2 id="r-nombre" tabindex="-1"></h2>
           <p class="tema" id="r-tema"></p>
+          <p class="claves" id="r-claves"></p>
           <p id="r-texto"></p>
           <div class="lectura" id="r-lectura"></div>
+          <p class="pregunta">
+            <span class="etiqueta">Una frase para acompañarte</span><br /><span id="r-frase"></span>
+          </p>
           <p class="pregunta">
             <span class="etiqueta">Una pregunta para tu año</span><br /><span id="r-pregunta"></span>
           </p>
@@ -335,7 +347,7 @@
         <p>Cartas: Rider-Waite, ilustradas por Pamela Colman Smith (1909), de dominio público.</p>
       </footer>
     </main>
-    <script src="arcano-textos.js"></script>
-    <script src="arcano.js"></script>
+    <script src="arcano-textos.js?v=3"></script>
+    <script src="arcano.js?v=3"></script>
   </body>
 </html>
