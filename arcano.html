@@ -2,10 +2,10 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <!-- Solo se permite código, fuentes e imágenes de este sitio, y ninguna conexión externa. -->
+    <!-- Solo se permite código, fuentes e imágenes de este sitio. La única conexión externa es el contador anónimo de visitas. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' https://refugioarcano.goatcounter.com; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -342,16 +342,23 @@
           <p>En Refugio Arcano hay más tarot y desafíos para entrenar tu intuición.</p>
           <div class="acciones">
             <a
+              data-cuenta="instagram"
               class="boton fuerte"
               href="https://www.instagram.com/refugioarcano/"
               target="_blank"
               rel="noopener"
               >Sígueme en Instagram</a
             >
-            <a class="boton" href="https://www.youtube.com/@RefugioArcano6" target="_blank" rel="noopener"
+            <a
+              data-cuenta="youtube"
+              class="boton"
+              href="https://www.youtube.com/@RefugioArcano6"
+              target="_blank"
+              rel="noopener"
               >Ver desafíos en YouTube</a
             >
             <a
+              data-cuenta="whatsapp"
               class="boton"
               href="https://wa.me/?text=Descubre%20cu%C3%A1l%20es%20tu%20arcano%20del%20a%C3%B1o%20seg%C3%BAn%20tu%20fecha%20de%20nacimiento%20%F0%9F%94%AE%20https%3A//feliperojasgalvez-ctrl.github.io/prueba-intuici-n-/arcano.html"
               target="_blank"
@@ -376,7 +383,10 @@
 
       <footer>
         <p>Es una tradición simbólica para reflexionar. No predice el futuro.</p>
-        <p>Tu fecha no se guarda ni se envía: todo ocurre en tu dispositivo.</p>
+        <p>
+          Tu fecha no se guarda ni se envía. Solo contamos las visitas y el uso de los botones de forma
+          anónima, sin cookies.
+        </p>
         <p>
           <a href="https://www.instagram.com/refugioarcano/">Instagram</a> ·
           <a href="https://www.youtube.com/@RefugioArcano6">YouTube</a> ·
@@ -385,7 +395,7 @@
         <p>Cartas: Rider-Waite, ilustradas por Pamela Colman Smith (1909), de dominio público.</p>
       </footer>
     </main>
-    <script src="arcano-textos.js?v=4"></script>
-    <script src="arcano.js?v=4"></script>
+    <script src="arcano-textos.js?v=5"></script>
+    <script src="arcano.js?v=5"></script>
   </body>
 </html>
