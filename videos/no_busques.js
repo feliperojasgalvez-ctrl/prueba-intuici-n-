@@ -1,6 +1,7 @@
 // Reel para promocionar el canal: «No busques esto en YouTube…», con los videos a pantalla completa.
-// Uso: node videos/no_busques.js --clips no-busques.json --vcsl carpeta [--canal "@RefugioArcano6"] [--salida archivo] [--fotos carpeta] [--tiktok]
+// Uso: node videos/no_busques.js --clips no-busques.json --vcsl carpeta [--canal "@RefugioArcano6"] [--salida archivo] [--fotos carpeta] [--tiktok | --historia]
 // --tiktok: más corto y rápido, no nombra YouTube al inicio e invita a seguir también la cuenta de TikTok.
+// --historia: 17 s con los tres primeros videos; deja libre y 1310-1490 para el sticker de enlace.
 // no-busques.json: cinco { "video", "desde", "recorte" (filtro crop de ffmpeg, proporción 9:16), "lento", "titulo" }; el título completa «…si no».
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -13,13 +14,16 @@ const { cssLogo, logoHorizontal, logoCompleto } = require('./logo');
 const { pintar } = require('./paletas');
 
 const valor = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
-const TIKTOK = process.argv.includes('--tiktok');
+const TIKTOK = process.argv.includes('--tiktok'),
+  HISTORIA = process.argv.includes('--historia');
 const CANAL = valor('--canal', '@RefugioArcano6'),
   CUADROS = 100;
 // Todo cae sobre el compás de la música (1,4 s; 1,2 s en TikTok).
 const H = TIKTOK
   ? { abre: 2.6, cada: 2.4, vuelve: 14.6, fin: 17, dura: 21.5 }
-  : { abre: 3.2, cada: 2.8, vuelve: 17.2, fin: 20, dura: 25.2 };
+  : HISTORIA
+    ? { abre: 2.6, cada: 2.4, vuelve: 9.8, fin: 12.2, dura: 17.2 }
+    : { abre: 3.2, cada: 2.8, vuelve: 17.2, fin: 20, dura: 25.2 };
 // Frases de la melodía: nombre, compás en que empieza y pulsos que se tocan.
 const FRASES = [
   ['b', 0, 12],
@@ -110,7 +114,7 @@ const css = `${cssLogo}
 .arriba{position:absolute;left:190px;top:140px;width:600px;height:210px;background:radial-gradient(closest-side,#08080ac0,#08080a70 55%,#08080a00)}
 .gancho,.frase,.giro{position:absolute;left:0;width:980px}
 .gancho{top:520px}.giro{top:700px}
-h1{font:600 100px/1.12 Ci;padding:0 80px}
+h1,h2{text-wrap:balance}h1{font:600 100px/1.12 Ci;padding:0 80px}
 .giro p{font:400 60px/1.3 Ma;color:#f6cfae;margin-top:30px}
 .frase{top:1010px;height:560px;padding:170px 70px 0;width:1080px;padding-right:170px;background:linear-gradient(#08080a00,#08080ab0 32%,#08080abc 68%,#08080a00)}
 .frase p{font:400 54px/1.2 Ma;color:#f6cfae}.frase h2{font:600 74px/1.14 Ci;margin-top:6px}
@@ -121,10 +125,17 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
 .cierre p{position:absolute;left:0;width:980px;top:1030px;font:600 62px/1.2 Ci}
 .cierre .buscador{position:absolute;left:100px;top:1140px;margin:0}
 .cierre .sigue{top:1330px;font:400 50px/1.2 Ma;color:#f6cfae}
-.logo-c{left:150px;top:300px;width:680px;height:660px}`;
+.logo-c{left:150px;top:300px;width:680px;height:660px}
+.toca svg{position:absolute;left:460px;top:72px;width:60px;height:60px;fill:none;stroke:#eab087;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+${
+  HISTORIA
+    ? `.arriba{left:240px;top:150px}.gancho,.giro,.cierre{left:50px}.frase{top:760px;padding-right:70px}
+.logo-c{left:210px;top:250px}.cierre p{top:830px}.cierre .buscador{top:930px}.cierre .toca{top:1110px;font:400 60px/1.2 Ma;color:#f6cfae}`
+    : ''
+}`;
 
 (async () => {
-  const clips = JSON.parse(fs.readFileSync(valor('--clips'), 'utf8')),
+  const clips = JSON.parse(fs.readFileSync(valor('--clips'), 'utf8')).slice(0, HISTORIA ? 3 : 5),
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'no-busques-')),
     VISTA = { width: 1080, height: 1920 };
   const nav = await chromium.launch();
@@ -149,10 +160,14 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
       CUADROS,
       CANAL,
       GANCHO: TIKTOK ? 'No busques este nombre…' : 'No busques esto en YouTube…',
-      SIGUE: TIKTOK ? '<p class="sigue">Y sígueme aquí: @refugioarcano</p>' : '',
+      SIGUE: HISTORIA
+        ? '<p class="toca">Toca el enlace<svg viewBox="0 0 60 60"><path d="M30 6V52M10 33 30 53 50 33"/></svg></p>'
+        : TIKTOK
+          ? '<p class="sigue">Y sígueme aquí: @refugioarcano</p>'
+          : '',
       clips: clips.map(({ titulo }) => ({ titulo })),
       LOGO: `<div class="logo-h" style="left:166px;top:72px;width:268px;height:64px">${logoHorizontal(64, '#17171a')}</div>`,
-      GRANDE: `<div class="logo-c">${logoCompleto(680, '#0b0b0d')}</div>`,
+      GRANDE: `<div class="logo-c">${logoCompleto(HISTORIA ? 560 : 680, '#0b0b0d')}</div>`,
     };
     const html = path.join(tmp, 'v.html');
     fs.writeFileSync(
@@ -168,7 +183,9 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
       p.on('pageerror', (x) => console.error(x.message));
       await p.goto(pathToFileURL(html).href);
       for (const [n, t] of [0, 0.5, 0.84, 1.1, 1.7, 2.5, 3.5, 4.5, 5.6, 6.3, 7.1, 8]
-        .map((x) => (x < 1 ? x * H.abre : H.abre + (x - 1) * H.cada))
+        .map((x) =>
+          HISTORIA && x > 3 ? (x - 3.5) * 0.9 + 8.2 : x < 1 ? x * H.abre : H.abre + (x - 1) * H.cada,
+        )
         .entries()) {
         await p.evaluate(async (t) => {
           window.at(t);
@@ -182,7 +199,7 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
     const ev = path.join(tmp, 'e.json'),
       wav = path.join(tmp, 'm.wav'),
       destino = valor('--salida', path.join(SALIDA, 'reel-no-busques.mp4'));
-    fs.writeFileSync(ev, JSON.stringify({ ...H, frases: FRASES }));
+    fs.writeFileSync(ev, JSON.stringify({ ...H, frases: HISTORIA ? FRASES.slice(0, 2) : FRASES }));
     execFileSync('python3', [path.join(__dirname, 'musica_puertas.py'), ev, wav, valor('--vcsl')], {
       stdio: 'inherit',
     });
