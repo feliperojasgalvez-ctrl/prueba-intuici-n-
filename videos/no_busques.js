@@ -1,5 +1,6 @@
 // Reel para promocionar el canal: «No busques esto en YouTube…», con los videos a pantalla completa.
-// Uso: node videos/no_busques.js --clips no-busques.json --vcsl carpeta [--canal "@RefugioArcano6"] [--salida archivo] [--fotos carpeta]
+// Uso: node videos/no_busques.js --clips no-busques.json --vcsl carpeta [--canal "@RefugioArcano6"] [--salida archivo] [--fotos carpeta] [--tiktok]
+// --tiktok: más corto y rápido, no nombra YouTube al inicio e invita a seguir también la cuenta de TikTok.
 // no-busques.json: cinco { "video", "desde", "recorte" (filtro crop de ffmpeg, proporción 9:16), "lento", "titulo" }; el título completa «…si no».
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -12,10 +13,13 @@ const { cssLogo, logoHorizontal, logoCompleto } = require('./logo');
 const { pintar } = require('./paletas');
 
 const valor = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
+const TIKTOK = process.argv.includes('--tiktok');
 const CANAL = valor('--canal', '@RefugioArcano6'),
   CUADROS = 100;
-// Todo cae sobre el compás de la música (1,4 s).
-const H = { abre: 3.2, cada: 2.8, vuelve: 17.2, fin: 20, dura: 25.2 };
+// Todo cae sobre el compás de la música (1,4 s; 1,2 s en TikTok).
+const H = TIKTOK
+  ? { abre: 2.6, cada: 2.4, vuelve: 14.6, fin: 17, dura: 21.5 }
+  : { abre: 3.2, cada: 2.8, vuelve: 17.2, fin: 20, dura: 25.2 };
 // Frases de la melodía: nombre, compás en que empieza y pulsos que se tocan.
 const FRASES = [
   ['b', 0, 12],
@@ -41,10 +45,10 @@ function escena(D) {
     `<div class="buscador ${c}"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="13"/><path d="M30 30 43 43"/></svg><span></span><i></i></div>`;
   document.body.innerHTML = `<div class="video"><canvas width="1080" height="1920"></canvas></div><div class="video"><canvas width="1080" height="1920"></canvas></div>
 <div class="velo"></div><div class="luz"></div><div class="arriba">${D.LOGO}</div>
-<div class="gancho"><h1>No busques esto en YouTube…</h1>${buscador('uno')}</div>
+<div class="gancho"><h1>${D.GANCHO}</h1>${buscador('uno')}</div>
 ${D.clips.map((c) => `<div class="frase"><p>…si no</p><h2>${c.titulo}</h2></div>`).join('')}
 <div class="giro"><h1>¿Sigues aquí?</h1><p>Entonces este canal es para ti</p></div>
-<div class="cierre">${D.GRANDE}<p>Búscame en YouTube</p>${buscador('dos')}</div>`;
+<div class="cierre">${D.GRANDE}<p>Búscame en YouTube</p>${buscador('dos')}${D.SIGUE}</div>`;
   const videos = [...document.querySelectorAll('.video')],
     frases = [...document.querySelectorAll('.frase')],
     N = D.clips.length;
@@ -89,7 +93,7 @@ ${D.clips.map((c) => `<div class="frase"><p>…si no</p><h2>${c.titulo}</h2></di
     const f = suave((t - H.fin) / 0.5);
     $('.arriba').style.opacity = 1 - f;
     $('.cierre').style.opacity = f;
-    $('.uno span').textContent = escribe('Refugio Arcano', t, 0.7, 0.1);
+    $('.uno span').textContent = escribe('Refugio Arcano', t, H.abre * 0.2, H.abre * 0.032);
     $('.dos span').textContent = escribe(D.CANAL, t, H.fin + 0.5, 0.07);
     document.querySelectorAll('.buscador i').forEach((x) => (x.style.opacity = (t * 1.8) % 1 < 0.55 ? 1 : 0));
   };
@@ -116,6 +120,7 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
 .cierre{position:absolute;left:0;top:0;width:980px;height:1920px}
 .cierre p{position:absolute;left:0;width:980px;top:1030px;font:600 62px/1.2 Ci}
 .cierre .buscador{position:absolute;left:100px;top:1140px;margin:0}
+.cierre .sigue{top:1330px;font:400 50px/1.2 Ma;color:#f6cfae}
 .logo-c{left:150px;top:300px;width:680px;height:660px}`;
 
 (async () => {
@@ -143,6 +148,8 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
       H,
       CUADROS,
       CANAL,
+      GANCHO: TIKTOK ? 'No busques este nombre…' : 'No busques esto en YouTube…',
+      SIGUE: TIKTOK ? '<p class="sigue">Y sígueme aquí: @refugioarcano</p>' : '',
       clips: clips.map(({ titulo }) => ({ titulo })),
       LOGO: `<div class="logo-h" style="left:166px;top:72px;width:268px;height:64px">${logoHorizontal(64, '#17171a')}</div>`,
       GRANDE: `<div class="logo-c">${logoCompleto(680, '#0b0b0d')}</div>`,
@@ -160,7 +167,9 @@ h1{font:600 100px/1.12 Ci;padding:0 80px}
       const p = await nav.newPage({ viewport: VISTA });
       p.on('pageerror', (x) => console.error(x.message));
       await p.goto(pathToFileURL(html).href);
-      for (const [n, t] of [0, 1.6, 2.7, 3.6, 5.3, 7.6, 10.5, 13.4, 16.5, 18.7, 20.9, 23].entries()) {
+      for (const [n, t] of [0, 0.5, 0.84, 1.1, 1.7, 2.5, 3.5, 4.5, 5.6, 6.3, 7.1, 8]
+        .map((x) => (x < 1 ? x * H.abre : H.abre + (x - 1) * H.cada))
+        .entries()) {
         await p.evaluate(async (t) => {
           window.at(t);
           await Promise.all([...document.fonts].map((f) => f.load()));

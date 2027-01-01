@@ -157,7 +157,7 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 
 `node videos/puertas.js --clips puertas.json --vcsl carpeta` crea «¿Qué necesitas hoy? Elige una puerta», un Reel de 25 segundos que promociona el canal. En `puertas.json` van cuatro fragmentos con su recorte 4:5, título y detalle (el formato está al inicio del archivo). `--fotos carpeta` guarda doce cuadros para revisarlo. La música sale de `musica_puertas.py`, con grabaciones de VCSL.
 
-`node videos/no_busques.js --clips no-busques.json --vcsl carpeta` crea otra versión, «No busques esto en YouTube…», con cinco fragmentos a pantalla completa y un buscador donde se escribe el nombre del canal. Usa la misma música con otro tempo y otra melodía.
+`node videos/no_busques.js --clips no-busques.json --vcsl carpeta` crea otra versión, «No busques esto en YouTube…», con cinco fragmentos a pantalla completa y un buscador donde se escribe el nombre del canal. Usa la misma música con otro tempo y otra melodía. Con `--tiktok` dura 21 segundos y cambia el inicio y el cierre.
 
 ### Logo, foto de perfil y banner
 
