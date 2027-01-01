@@ -121,6 +121,10 @@ El mismo `paisajes.js`, con `"logo": true` (logo y letra de la marca) y `"musica
 
 Las tomas son de dominio público, del Servicio de Parques Nacionales de EE. UU. (NPGallery, con la marca «Public domain») y de NOAA Ocean Exploration. No se guardan aquí y hay que citarlas en la descripción. No uses los videos de nps.gov con autores externos.
 
+### Corto de «Calma del océano»
+
+`node videos/corto_oceano.js lista.json salida.mp4` hace el vertical de 28 s sin voz, con la misma música. El formato de la lista está al inicio del archivo; `"x": [inicio, fin]` mueve el recorte para seguir a cada animal. `--fotos carpeta` guarda un cuadro por segundo para revisarlo antes.
+
 ### Corto de paisajes
 
 `node videos/corto_paisajes.js lista.json salida.mp4 portada.png` monta un corto vertical con tomas reales recortadas, frases, voz (hecha antes con `voz.py`) y la música de `musica_paisajes.py`. El formato de `lista.json` está al comienzo del archivo.
