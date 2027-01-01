@@ -157,6 +157,8 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 
 `node videos/puertas.js --clips puertas.json --vcsl carpeta` crea «¿Qué necesitas hoy? Elige una puerta», un Reel de 25 segundos que promociona el canal. En `puertas.json` van cuatro fragmentos con su recorte 4:5, título y detalle (el formato está al inicio del archivo). `--fotos carpeta` guarda doce cuadros para revisarlo. La música sale de `musica_puertas.py`, con grabaciones de VCSL.
 
+`node videos/no_busques.js --clips no-busques.json --vcsl carpeta` crea otra versión, «No busques esto en YouTube…», con cinco fragmentos a pantalla completa y un buscador donde se escribe el nombre del canal. Usa la misma música con otro tempo y otra melodía.
+
 ### Logo, foto de perfil y banner
 
 `node videos/marca.js carpeta [grafito|petroleo]` crea la foto de perfil (solo el emblema) y el banner de YouTube con el logo. El emblema está en `logo.js`, el rótulo en `logo-nombre.png` y las cartas con la marca en `naipes.js`.

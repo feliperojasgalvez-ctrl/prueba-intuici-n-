@@ -1,5 +1,5 @@
 """Música del Reel de las cuatro puertas, con grabaciones de instrumentos reales (VCSL, CC0).
-Uso: musica_puertas.py eventos.json salida.wav carpeta_de_VCSL   (eventos: abre, cada, vuelve, fin, dura)
+Uso: musica_puertas.py eventos.json salida.wav carpeta_de_VCSL   (eventos: abre, cada, vuelve, fin, dura; opcional: frases)
 Reutiliza los instrumentos, la sala y la mezcla de musica_vikinga.py."""
 
 import json, os, sys
@@ -25,16 +25,16 @@ for k in range(int(round((FINAL - T0) / L))):
     if puerta:
         golpe(MARCO, t + 4 * L / 6, 0.2, 0.1, 0.95)
         golpe(SEMILLAS, t + L / 2, 0.1, 0.45)
-for k in range(4):  # cada puerta: golpe grave, madera y un acorde que sube
+for k in range(round((E["vuelve"] - E["abre"]) / E["cada"])):  # cada puerta: golpe grave, madera y un acorde que sube
     t = E["abre"] + k * E["cada"]
     golpe(BOMBO, t, 0.75, 0, 0.88, 0.6)
     golpe(MADERA, t + 0.12, 0.2, 0.1, 0.9, 0.4)
-    for j, m in enumerate(((50, 57, 62, 65), (48, 55, 60, 67), (46, 58, 62, 65), (45, 57, 64, 69))[k]):
+    for j, m in enumerate(((50, 57, 62, 65), (48, 55, 60, 67), (46, 58, 62, 65), (45, 57, 64, 69))[k % 4]):
         pulsa(LIRA, m, t + 0.15 + 0.05 * j, 0.5, (j - 1.5) / 4, 4)
 q = L / 6
-for f, a, n in (("a", 0, 12), ("e", 4, 12), ("c", 6, 6)):
+for f, a, n in E.get("frases", (("a", 0, 12), ("e", 4, 12), ("c", 6, 6))):
     notas = [(x * q, m, d * q * 0.97) for x, m, d in FR[f] if x < n]
-    if f == "e":
+    if a == 4:
         sopla(FLAUTA, notas, E["abre"] + a * L, 0.34, 0.3, 0, 0.05, 0.07, 0.7)
     else:
         sopla(ARCO, notas, E["abre"] + a * L, 0.5, -0.1, 12, ataque=0.06)
