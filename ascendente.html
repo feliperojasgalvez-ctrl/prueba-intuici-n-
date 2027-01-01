@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Solo se permite código, fuentes e imágenes de este sitio. La única conexión externa es el contador anónimo de visitas. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://refugioarcano.goatcounter.com; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#121214" />
+    <title>¿Cuál es tu ascendente? · Refugio Arcano</title>
+    <meta
+      name="description"
+      content="Calcula tu signo y tu ascendente con tu fecha, hora y ciudad de nacimiento, y descubre su carta del tarot."
+    />
+    <meta property="og:title" content="¿Cuál es tu ascendente?" />
+    <meta property="og:description" content="Descúbrelo junto a la carta del tarot de tu signo." />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://feliperojasgalvez-ctrl.github.io/prueba-intuici-n-/ascendente.html"
+    />
+    <meta
+      property="og:image"
+      content="https://feliperojasgalvez-ctrl.github.io/prueba-intuici-n-/arcanos/portada-ascendente.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="arcanos/icono.png" />
+    <link rel="stylesheet" href="estilos.css?v=6" />
+  </head>
+  <body data-ruta="/ascendente">
+    <main>
+      <img class="logo" src="logo.webp" alt="Refugio Arcano" width="560" height="137" />
+      <h1>¿Cuál es tu ascendente?</h1>
+      <p>Descubre tu ascendente, tu signo y la carta del tarot que acompaña a cada uno.</p>
+      <form id="datos" class="panel" novalidate>
+        <fieldset>
+          <label>Día<select id="dia"></select></label>
+          <label>Mes<select id="mes"></select></label>
+          <label class="ancho"
+            >Año en que naciste<input
+              id="anio"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="off"
+              placeholder="Ejemplo: 1990"
+          /></label>
+          <label>Hora<select id="hora"></select></label>
+          <label>Minutos<select id="minuto"></select></label>
+          <small class="ancho">Usa la hora de 0 a 23. Por ejemplo, las 3 de la tarde son las 15.</small>
+          <label class="ancho caja"
+            ><input id="sin-hora" type="checkbox" /> No sé mi hora: ver solo mi signo</label
+          >
+          <label class="ancho">País donde naciste<select id="pais"></select></label>
+          <label class="ancho"
+            >Ciudad <small>(si no aparece, elige la más cercana)</small
+            ><select id="ciudad"></select
+          ></label>
+        </fieldset>
+        <p id="error" role="alert" hidden></p>
+        <button class="fuerte" type="submit">Descubrir mi ascendente</button>
+      </form>
+      <section id="resultado" hidden>
+        <div class="panel"><p class="resumen" id="resumen" tabindex="-1"></p></div>
+        <div class="panel" id="panel-asc">
+          <p class="etiqueta" id="asc-etiqueta"></p>
+          <h2 id="asc-nombre"></h2>
+          <p class="tema" id="asc-tema"></p>
+          <img class="carta" id="asc-carta" alt="" width="560" height="960" />
+          <p class="claves" id="asc-claves"></p>
+          <p class="nota" id="asc-nota" hidden></p>
+          <div class="lectura" id="asc-lectura"></div>
+          <p class="pregunta">
+            <span class="etiqueta">Una frase para acompañarte</span><br /><span id="asc-frase"></span>
+          </p>
+          <p class="cuenta" id="asc-datos"></p>
+          <p class="cuenta" id="asc-grado"></p>
+        </div>
+        <div class="panel" id="falta-hora" hidden>
+          <h3>¿Y tu ascendente?</h3>
+          <p>
+            Cambia más o menos cada dos horas, así que sin la hora no se puede saber. Búscala en tu
+            certificado de nacimiento, en los papeles del hospital o pregunta en tu familia.
+          </p>
+        </div>
+        <div class="panel" id="panel-sol">
+          <p class="etiqueta" id="sol-etiqueta"></p>
+          <h2 id="sol-nombre"></h2>
+          <p class="tema" id="sol-tema"></p>
+          <img class="carta" id="sol-carta" alt="" width="560" height="960" />
+          <p class="claves" id="sol-claves"></p>
+          <p class="nota" id="sol-nota" hidden></p>
+          <div class="lectura" id="sol-lectura"></div>
+          <p class="pregunta">
+            <span class="etiqueta">Una frase para acompañarte</span><br /><span id="sol-frase"></span>
+          </p>
+          <p class="cuenta" id="sol-datos"></p>
+        </div>
+        <div class="panel">
+          <div class="acciones">
+            <button class="fuerte" id="imagen" type="button">Guardar imagen para mi historia</button>
+            <button id="otra" type="button">Probar otra fecha</button>
+          </div>
+          <p id="aviso" role="status"></p>
+        </div>
+        <div class="panel seguir">
+          <h3>¿Seguimos el camino?</h3>
+          <p>En Refugio Arcano hay más tarot y desafíos para entrenar tu intuición.</p>
+          <div class="acciones">
+            <a
+              data-cuenta="instagram"
+              class="boton fuerte"
+              href="https://www.instagram.com/refugioarcano/"
+              target="_blank"
+              rel="noopener"
+              >Sígueme en Instagram</a
+            >
+            <a data-cuenta="arcano" class="boton" href="arcano.html">Ver mi arcano del año</a>
+            <a
+              data-cuenta="youtube"
+              class="boton"
+              href="https://www.youtube.com/@RefugioArcano6"
+              target="_blank"
+              rel="noopener"
+              >Ver desafíos en YouTube</a
+            >
+            <a
+              data-cuenta="whatsapp"
+              class="boton"
+              href="https://wa.me/?text=Calcula%20tu%20ascendente%20y%20descubre%20la%20carta%20del%20tarot%20de%20tu%20signo%20%F0%9F%94%AE%20https%3A//feliperojasgalvez-ctrl.github.io/prueba-intuici-n-/ascendente.html"
+              target="_blank"
+              rel="noopener"
+              >Enviar por WhatsApp</a
+            >
+          </div>
+        </div>
+      </section>
+      <details>
+        <summary>¿Cómo se calcula?</summary>
+        <p>
+          El signo solar depende de la posición del Sol en el zodiaco tropical, el que usa la astrología
+          occidental. El ascendente es el punto del zodiaco que asomaba por el este a tu hora y en tu ciudad.
+          Se tienen en cuenta los cambios de horario de cada país y época.
+        </p>
+        <p>
+          La carta de cada signo sigue una correspondencia tradicional entre el zodiaco y el tarot, muy usada
+          con el mazo Rider-Waite.
+        </p>
+      </details>
+      <footer>
+        <p>
+          La astrología y el tarot son tradiciones simbólicas para reflexionar. No predicen el futuro ni
+          definen quién eres.
+        </p>
+        <p>
+          Tus datos de nacimiento no se guardan ni se envían. Solo contamos las visitas y el uso de los
+          botones de forma anónima, sin cookies.
+        </p>
+        <p>
+          <a href="https://www.instagram.com/refugioarcano/">Instagram</a> ·
+          <a href="https://www.youtube.com/@RefugioArcano6">YouTube</a> ·
+          <a href="arcano.html">Arcano del año</a> · <a href="index.html">Juego de intuición</a>
+        </p>
+        <p>
+          Cartas: Rider-Waite, ilustradas por Pamela Colman Smith (1909), de dominio público. Ciudades:
+          GeoNames (CC BY 4.0).
+        </p>
+      </footer>
+    </main>
+    <script src="comun.js?v=6"></script>
+    <script src="ciudades.js?v=6"></script>
+    <script src="signos-textos.js?v=6"></script>
+    <script src="ascendente.js?v=6"></script>
+  </body>
+</html>
