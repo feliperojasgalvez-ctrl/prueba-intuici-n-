@@ -153,6 +153,10 @@ Con `--tiktok`, los dos dejan todo más arriba y a la izquierda, fuera de lo que
 
 `node videos/promo_canal.js --clips clips.json --canal "@RefugioArcano6"` crea un Reel con un reto rápido, fragmentos de los videos y el nombre del canal. En `clips.json` va la lista de videos, el segundo en que empieza cada fragmento y su texto. Conviene elegir momentos que no muestren respuestas. Cada fragmento admite `recorte` (ancho:alto:x:y, en proporción 10:9) y `velocidad`. Usa la paleta grafito y cobre; con `--paleta original` vuelve al violeta y oro. Los colores están en `paletas.js`.
 
+### Reel de las cuatro puertas
+
+`node videos/puertas.js --clips puertas.json --vcsl carpeta` crea «¿Qué necesitas hoy? Elige una puerta», un Reel de 25 segundos que promociona el canal. En `puertas.json` van cuatro fragmentos con su recorte 4:5, título y detalle (el formato está al inicio del archivo). `--fotos carpeta` guarda doce cuadros para revisarlo. La música sale de `musica_puertas.py`, con grabaciones de VCSL.
+
 ### Logo, foto de perfil y banner
 
 `node videos/marca.js carpeta [grafito|petroleo]` crea la foto de perfil (solo el emblema) y el banner de YouTube con el logo. El emblema está en `logo.js`, el rótulo en `logo-nombre.png` y las cartas con la marca en `naipes.js`.
