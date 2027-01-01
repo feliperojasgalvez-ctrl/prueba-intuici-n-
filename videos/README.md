@@ -115,6 +115,12 @@ Video horizontal con fotografías reales, movimiento lento y música.
 
 Las fotos usadas son CC0 y salen de los paquetes `budgie-wallpapers-*` y `ubuntu-mate-wallpapers-*` de Ubuntu; no se guardan aquí.
 
+### Calma del océano
+
+El mismo `paisajes.js`, con `"logo": true` (logo y letra de la marca) y `"musica": { "programa": "musica_oceano.py", "vcsl": carpeta, "olas": wav }`. La música usa piano, vibráfono con arco, copas y arpa de VCSL sobre olas grabadas de verdad; en las tomas con `"hondo": true` el mar suena sumergido. `--fotos carpeta` guarda tres cuadros de cada toma para revisarlas antes de generar.
+
+Las tomas son de dominio público, del Servicio de Parques Nacionales de EE. UU. (NPGallery, con la marca «Public domain») y de NOAA Ocean Exploration. No se guardan aquí y hay que citarlas en la descripción. No uses los videos de nps.gov con autores externos.
+
 ### Corto de paisajes
 
 `node videos/corto_paisajes.js lista.json salida.mp4 portada.png` monta un corto vertical con tomas reales recortadas, frases, voz (hecha antes con `voz.py`) y la música de `musica_paisajes.py`. El formato de `lista.json` está al comienzo del archivo.
